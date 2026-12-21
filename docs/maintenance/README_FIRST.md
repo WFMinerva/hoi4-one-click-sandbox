@@ -6,7 +6,8 @@
 ## 当前版本状态
 
 - 正式版本：**v3.0**，适用 1.20.*，实测 1.20.2.1。见[操作指南](../baseline/README_v3.0_正式版.md)和[验证范围](测试状态与回归清单.md)。
-- 发布状态：正式包核验中，工坊回执待核。
+- 2026-12-21 发布完成。[标签及正式包](https://github.com/WFMinerva/hoi4-one-click-sandbox/releases/tag/v3.0)对应提交 `0309184`。正式 ZIP 的 SHA-256 为 `0f5ae8a6ae064d4d55d6a676a39cbac94336258509ae5fc0ace183fa1f5920f2`。两次 [Linux 构建](https://github.com/WFMinerva/hoi4-one-click-sandbox/actions/runs/50763270341)、Windows 本机重建和 GitHub 回下载一致。
+- [Steam 工坊原物品 3767025052](https://steamcommunity.com/sharedfiles/filedetails/?id=3767025052) 于北京时间 16:49:27 返回上传成功，Manifest `811106857529395231`。标题沿用固定名称，简介与[更新说明](https://steamcommunity.com/sharedfiles/filedetails/changelog/3767025052)已核。SteamCMD 16:50 两次下载校验均为 OK，40 个内容文件与正式 ZIP 同目录逐字节一致。首轮下载成功后另报详情刷新失败，复查时未再报错。此记录不代表玩家本机已更新。
 - 上一正式版为 v2.9。
 - 历史稳定基准：**v2.8**（Steam 工坊物品 `3767025052`，Manifest `6381266305931940230`；情报机构、特殊科研、MIO 与装备奖励补全）；更早基准与版本演进见 `docs/maintenance/功能与版本交接单.md`。
 - 历史记录：v2.9 正式包 SHA-256 `c0c1f4319944c98ffc2f658dc9c0024499ed4b83f1dff63401279a58951477e7`（34 文件）；标签 `v2.9` 指向 `1304b3f` 并已推送；Steam 工坊物品 `3767025052` 已上传并更新简介（Manifest `3014636165754564201`，2026-08-23 22:44 日志 `Upload finished ... : OK`）。工作线 HEAD 随维护前移，以 `origin/main` 实测为准，本文不登记必然过期的当前 HEAD 值。
@@ -49,7 +50,7 @@ python tools/build_release.py
 
 以上是离线快速检查。维护机还要按 [开发与发布流程](../DEVELOPMENT.md) 对照游戏原版、运行 CWTools 和实机回归。
 
-核对历史正式包哈希可运行以下命令。
+核对当前正式包哈希可运行以下命令。
 
 ```powershell
 Get-FileHash -Algorithm SHA256 dist\开局一键爽玩_v3.0_正式版.zip
