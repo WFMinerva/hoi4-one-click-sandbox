@@ -1,6 +1,16 @@
 # 更新记录
 
-本文件记录正式版本的玩家可见变化。测试版本及详细验证记录保存在 `docs/`。
+本文件记录玩家可见变化。详细验证记录见 `docs/`。
+
+## v3.0 七栏决议与快速整备 · Seven tabs and quick setup
+
+- 适配 HOI4 1.20.2.1，更新年份、军工机构、顾问和舰载机设计。保留旧安装目录及历史键名。按年研究改为只在面板显示结果，免去每项科技的弹窗。
+- 在原版决议分类内切换七栏。新增快速整备，保留一键开局，允许补齐缺失的预设编制。空降总部独立于原版总部。补库共用一份领用记录，修正装甲车与机械化装备双份发放。
+- 特殊科研把项目和奖励分开。按前置补齐，推荐与手选共用互斥检查，支持暂缓、继续和查阅旧记录。
+- 增加学说精通、突破点、州级要塞群、双向民意调整、占领治理和单国市场准入。改编与高影响外交操作增加最终核对。
+- 旧档请先备份。未核实的历史不自动补发。完整说明见[操作指南](docs/baseline/README_v3.0_正式版.md)。
+
+This local candidate updates the mod for 1.20.2.1. Year-based research now reports results in the panel and suppresses individual technology popups. Seven decision tabs provide quick setup, selective research, doctrine mastery, breakthrough points, strongholds, domestic controls and bilateral market access. Prototype choices support review, individual overrides and protected history. Back up old campaigns before loading them.
 
 ## v2.9
 

@@ -1,124 +1,118 @@
-# Deploy the repository to the local HOI4 mod folder for in-game verification.
-# Usage:
-#   powershell -ExecutionPolicy Bypass -File tools/deploy_to_local_mod.ps1
-#   powershell -ExecutionPolicy Bypass -File tools/deploy_to_local_mod.ps1 `
-#     -ParadoxRoot 'D:\Users\Example\Documents\Paradox Interactive\Hearts of Iron IV'
-#
-#
-# Contract (see docs/DEVELOPMENT.md "实机测试协作" and
-# docs/maintenance/开发状态快照与交接.md §6):
-#   - Fixed install folder name, never renamed; the user-specific Paradox root
-#     is discovered from Documents or supplied through -ParadoxRoot.
-#   - Copies common/, events/, localisation/, descriptor.mod, thumbnail.png,
-#     LICENSE, NOTICE.md over the existing install (deleting stale files).
-#   - Updates the registry .mod (same folder, extension file) version/name to
-#     match descriptor.mod, keeping its existing path value, written as UTF-8
-#     without BOM.
-#   - Copies the matching version testing docs (README + checklist) into the
-#     mod root folder (they are not part of the zip install folder).
-#   - Ensures dlc_load.json enables the local registry .mod, not the workshop
-#     stub; backs up dlc_load.json to dlc_load.json.bak before any edit.
+# Deploy a verified local archive. This script never edits the launcher database.
+# Default: install side by side and leave the active list and all saves untouched.
+# -EnableOnlyThisMod is explicitly opt-in (e.g. a disposable regression profile).
 param(
-    [Parameter(Mandatory = $false)]
-    [string]$ParadoxRoot = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Paradox Interactive\Hearts of Iron IV')
+    [string]$ParadoxRoot = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Paradox Interactive\Hearts of Iron IV'),
+    [ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ExpectedSHA256,
+    [switch]$EnableOnlyThisMod
 )
-
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+$root = (Resolve-Path -LiteralPath $ParadoxRoot).Path
+if (-not (Test-Path -LiteralPath $root -PathType Container)) { throw "Invalid profile: $root" }
+$stem = 'OCS_one_click_sandbox_start_v2_0'
+$modRoot = Join-Path $root 'mod'
+$backups = Join-Path $root 'OCS-local-backups'
+$load = Join-Path $root 'dlc_load.json'
+$utf8 = [System.Text.UTF8Encoding]::new($false)
 
-$repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$paradoxRoot = [System.IO.Path]::GetFullPath($ParadoxRoot)
-if (-not (Test-Path -LiteralPath $paradoxRoot -PathType Container)) {
-    throw "Paradox user directory not found: $paradoxRoot (pass -ParadoxRoot explicitly on this machine)"
-}
-$modRoot = Join-Path $paradoxRoot 'mod'
-$install = Join-Path $modRoot 'OCS_one_click_sandbox_start_v2_0'
-$registry = Join-Path $modRoot 'OCS_one_click_sandbox_start_v2_0.mod'
-$dlcLoad = Join-Path $paradoxRoot 'dlc_load.json'
-$dlcLoadBak = Join-Path $paradoxRoot 'dlc_load.json.bak'
-
-# --- 1. Read the version from the repository descriptor.mod (source of truth). ---
-$descriptorPath = Join-Path $repo 'descriptor.mod'
-$descriptorText = [System.IO.File]::ReadAllText($descriptorPath)
-$version = [regex]::Match($descriptorText, 'version\s*=\s*"([^"]+)"').Groups[1].Value
-if (-not $version) { throw "Cannot read version from $descriptorPath" }
-$name = [regex]::Match($descriptorText, 'name\s*=\s*"([^"]+)"').Groups[1].Value
-if (-not $name) { throw "Cannot read name from $descriptorPath" }
-
-Write-Host "Deploying v$version to $install"
-
-# --- 2. Create the install folder if needed. ---
-if (-not (Test-Path $install)) {
-    New-Item -ItemType Directory -Path $install | Out-Null
+function Assert-OCSLocalPath([string]$PathToCheck, [string]$ParentPath) {
+    $full = [IO.Path]::GetFullPath($PathToCheck)
+    if ([IO.Path]::GetDirectoryName($full) -ne $ParentPath) { throw "Unexpected parent: $full" }
+    if (Test-Path -LiteralPath $full) {
+        $actual = Get-Item -LiteralPath $full -Force
+        if (($actual.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            $actual.FullName -ne $full) { throw "Link or redirected path: $full" }
+    }
 }
 
-# --- 3. Mirror the three script directories and copy the loose files. ---
-$dirs = @('common', 'events', 'localisation')
-foreach ($d in $dirs) {
-    $src = Join-Path $repo $d
-    if (-not (Test-Path $src)) { throw "Missing repository directory: $src" }
-    robocopy $src (Join-Path $install $d) /MIR /NFL /NDL /NJH /NJS | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "robocopy failed for $d with exit code $LASTEXITCODE" }
-}
-foreach ($f in 'descriptor.mod', 'thumbnail.png', 'LICENSE', 'NOTICE.md') {
-    $src = Join-Path $repo $f
-    if (-not (Test-Path $src)) { throw "Missing repository file: $src" }
-    Copy-Item $src (Join-Path $install $f) -Force
-}
+# Building here also runs the static gate and checks the archive manifest.
+$oldUTF8 = $env:PYTHONUTF8
+try {
+    $env:PYTHONUTF8 = '1'
+    & python -B (Join-Path $PSScriptRoot 'build_release.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Build or validation failed' }
+} finally { $env:PYTHONUTF8 = $oldUTF8 }
 
-# --- 4. Verify the installed descriptor.mod exists and matches version. ---
-$installedDescriptor = Join-Path $install 'descriptor.mod'
-if (-not (Test-Path $installedDescriptor)) { throw 'descriptor.mod missing after deploy' }
-$installedText = [System.IO.File]::ReadAllText($installedDescriptor)
-$installedVersion = [regex]::Match($installedText, 'version\s*=\s*"([^"]+)"').Groups[1].Value
-if ($installedVersion -ne $version) {
-    throw "Installed descriptor.mod version $installedVersion != expected $version"
+$text = [IO.File]::ReadAllText((Join-Path $repo 'descriptor.mod'))
+$version = [regex]::Match($text, '(?m)^version\s*=\s*"([0-9A-Za-z.-]+)"').Groups[1].Value
+if (!$version) { throw 'Missing version in descriptor.mod' }
+$zip = @(Get-ChildItem -LiteralPath (Join-Path $repo 'dist') -File -Filter "*_v$($version)_*.zip")
+if ($zip.Count -ne 1) { throw "Expected exactly one v$version build" }
+$builtHash = (Get-FileHash -LiteralPath $zip[0].FullName -Algorithm SHA256).Hash
+if ($ExpectedSHA256 -and $builtHash -ne $ExpectedSHA256) {
+    throw "Refusing a different build. Expected $ExpectedSHA256, got $builtHash"
 }
-
-# --- 5. Update the registry .mod (extension file next to the folder). ---
-if (-not (Test-Path $registry)) { throw "Registry .mod missing: $registry" }
-$registryText = [System.IO.File]::ReadAllText($registry)
-$registryText = [regex]::Replace($registryText, '(?m)^\s*version\s*=\s*"[^"]*"', "version=`"$version`"")
-$registryText = [regex]::Replace($registryText, '(?m)^\s*name\s*=\s*"[^"]*"', "name=`"$name`"")
-# UTF-8 without BOM: the game/launcher expects plain UTF-8 here.
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($registry, $registryText, $utf8NoBom)
-
-# --- 6. Copy the version-matched testing docs to the mod root. ---
-$docsDir = Join-Path $repo 'docs'
-$testingDir = Join-Path $docsDir 'testing'
-if (-not (Test-Path $testingDir)) { throw "Missing docs/testing: $testingDir" }
-$docFiles = Get-ChildItem -Path $testingDir -File | Where-Object {
-    $_.Name -like "*v${version}_*"
+foreach ($dir in @($modRoot, $backups)) {
+    Assert-OCSLocalPath $dir $root
+    if (!(Test-Path -LiteralPath $dir)) { [void][IO.Directory]::CreateDirectory($dir) }
 }
-foreach ($doc in $docFiles) {
-    Copy-Item $doc.FullName (Join-Path $modRoot $doc.Name) -Force
-    Write-Host "  doc: $($doc.Name)"
+$session = Join-Path $backups ((Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+Assert-OCSLocalPath $session $backups
+[void][IO.Directory]::CreateDirectory($session)
+$stage = Join-Path $session 'archive'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::ExtractToDirectory($zip[0].FullName, $stage)
+$items = @($stem, "$stem.mod")
+foreach ($name in $items) {
+    Assert-OCSLocalPath (Join-Path $modRoot $name) $modRoot
+    Assert-OCSLocalPath (Join-Path $stage $name) $stage
+    Assert-OCSLocalPath (Join-Path $session $name) $session
 }
-
-# --- 7. Ensure dlc_load.json enables the local registry .mod. ---
-$targetEntry = 'mod/OCS_one_click_sandbox_start_v2_0.mod'
-if (-not (Test-Path $dlcLoad)) { throw "Missing $dlcLoad" }
-$loadText = [System.IO.File]::ReadAllText($dlcLoad)
-$load = $loadText | ConvertFrom-Json
-$enabled = @($load.enabled_mods)
-if ($enabled -notcontains $targetEntry) {
-    Copy-Item $dlcLoad $dlcLoadBak -Force
-    Write-Host "  backed up $dlcLoad -> $dlcLoadBak"
-    $enabled = @($targetEntry)
-    $load.enabled_mods = $enabled
-    $json = $load | ConvertTo-Json -Compress
-    # Keep the same compact single-line shape the launcher writes.
-    [System.IO.File]::WriteAllText($dlcLoad, $json, $utf8NoBom)
-    Write-Host "  dlc_load.json updated to enable $targetEntry"
-} else {
-    Write-Host "  dlc_load.json already enables $targetEntry"
+$reg = Join-Path $modRoot "$stem.mod"
+if (Test-Path -LiteralPath $reg) {
+    $existing = [IO.File]::ReadAllText($reg)
+    $target = [regex]::Match($existing, '(?m)^\s*path\s*=\s*"([^"]+)"').Groups[1].Value
+    if (!$target -or [IO.Path]::GetFullPath((Join-Path $root ("mod/" + $stem))) -ne $(
+        if ([IO.Path]::IsPathRooted($target)) { [IO.Path]::GetFullPath($target) }
+        else { [IO.Path]::GetFullPath((Join-Path $root $target)) }
+    )) { throw "Existing registry points to a different mod: $target" }
 }
-
-# --- 8. Final verification report. ---
-Write-Host ''
-Write-Host "VERIFY  installed descriptor.mod version: $installedVersion"
-Write-Host "VERIFY  registry .mod version:             $([regex]::Match([System.IO.File]::ReadAllText($registry), 'version\s*=\s*"([^"]+)"').Groups[1].Value)"
-Write-Host "VERIFY  registry .mod name:                $([regex]::Match([System.IO.File]::ReadAllText($registry), 'name\s*=\s*"([^"]+)"').Groups[1].Value)"
-Write-Host "VERIFY  dlc_load enabled:                  $([System.IO.File]::ReadAllText($dlcLoad))"
-Write-Host ''
-Write-Output 'DEPLOYED'
+if ($EnableOnlyThisMod) {
+    Assert-OCSLocalPath $load $root
+    if (Test-Path -LiteralPath $load) {
+        Copy-Item -LiteralPath $load -Destination $session
+        $config = [IO.File]::ReadAllText($load) | ConvertFrom-Json
+    } else { $config = [pscustomobject]@{ disabled_dlcs = @(); enabled_mods = @() } }
+    $config | Add-Member -NotePropertyName enabled_mods -NotePropertyValue @("mod/$stem.mod") -Force
+    $newConfig = $config | ConvertTo-Json -Compress -Depth 32
+}
+$old = @()
+$installed = @()
+try {
+    foreach ($name in $items) {
+        $dest = Join-Path $modRoot $name
+        if (Test-Path -LiteralPath $dest) {
+            Move-Item -LiteralPath $dest -Destination $session
+            $old += $name
+        }
+        Move-Item -LiteralPath (Join-Path $stage $name) -Destination $modRoot
+        $installed += $name
+    }
+    $rows = Import-Csv -LiteralPath (Join-Path $stage 'MANIFEST_SHA256.csv') -Encoding UTF8
+    foreach ($row in $rows) {
+        if ($row.path.StartsWith("$stem/") -or $row.path -eq "$stem.mod") {
+            $expected = Join-Path $modRoot $row.path
+            if ((Get-FileHash -LiteralPath $expected -Algorithm SHA256).Hash -ne $row.sha256) {
+                throw "Installed hash mismatch: $expected"
+            }
+        }
+    }
+    if ($EnableOnlyThisMod) { [IO.File]::WriteAllText($load, $newConfig, $utf8) }
+} catch {
+    foreach ($name in $installed) {
+        Move-Item -LiteralPath (Join-Path $modRoot $name) -Destination $stage
+    }
+    foreach ($name in $old) {
+        Move-Item -LiteralPath (Join-Path $session $name) -Destination $modRoot
+    }
+    if ($EnableOnlyThisMod -and (Test-Path -LiteralPath (Join-Path $session 'dlc_load.json'))) {
+        Copy-Item -LiteralPath (Join-Path $session 'dlc_load.json') -Destination $load -Force
+    }
+    throw
+}
+Write-Output "DEPLOYED v$version $reg"
+Write-Output "SHA256 $builtHash"
+Write-Output "Backup and install manifest: $session"
+Write-Output "Changed active list: $($EnableOnlyThisMod.IsPresent)"

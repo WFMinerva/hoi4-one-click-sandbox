@@ -226,7 +226,7 @@ def render_assignments(block: Block, indent: int) -> list[str]:
     return lines
 
 
-def prc_dual_coverage(block: Block) -> Block:
+def prc_dual_coverage(block: Block, *, in_or: bool = False) -> Block:
     """Rewrite direct `tag = PRC` / `original_tag = PRC` scalars into
     `OR = { tag = PRC original_tag = PRC }` (red line 3: PRC 判断双覆盖，
     与本 MOD PRC 层口径一致；仅作用于守卫复制内容，不改原版语义键)。"""
@@ -238,20 +238,14 @@ def prc_dual_coverage(block: Block) -> Block:
                 and entry.value.value == "PRC"
                 and entry.key in ("tag", "original_tag")
             ):
-                entries.append(
-                    Assignment(
-                        "OR",
-                        Block(
-                            (
-                                Assignment("tag", Atom("PRC")),
-                                Assignment("original_tag", Atom("PRC")),
-                            )
-                        ),
-                    )
-                )
+                tags = (Assignment("tag", Atom("PRC")), Assignment("original_tag", Atom("PRC")))
+                if in_or:
+                    entries.extend(test for test in tags if test not in entries)
+                else:
+                    entries.append(Assignment("OR", Block(tags)))
             elif isinstance(entry.value, Block):
                 entries.append(
-                    Assignment(entry.key, prc_dual_coverage(entry.value))
+                    Assignment(entry.key, prc_dual_coverage(entry.value, in_or=entry.key == "OR"))
                 )
             else:
                 entries.append(entry)
@@ -436,7 +430,10 @@ def load_organizations(
         for entry in assignments(root):
             if (
                 isinstance(entry.value, Block)
-                and entry.key.endswith("_organization")
+                # Concrete organizations can also use e.g. _sea, _ba,
+                # _non_bba, _org or no suffix (CHI_shanghai_arsenal).
+                # Keep base definitions for inheritance, regardless of allowed.
+                and (entry.key.endswith("_organization") or blocks(entry.value, "allowed"))
                 and not entry.key.startswith("@")
             ):
                 if entry.key in definitions:
@@ -499,7 +496,7 @@ def covered_tokens(path: Path) -> list[str]:
     return sorted(
         set(
             re.findall(
-                r"\bmio:([A-Za-z0-9_-]+_organization)\s*=\s*\{",
+                r"\bmio:([A-Za-z0-9_-]+)\s*=\s*\{",
                 text,
             )
         )

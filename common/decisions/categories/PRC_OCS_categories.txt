@@ -6,4 +6,6 @@ PRC_OCS_category = {
 	allowed = { always = yes }
 	visible = { is_ai = no }
 	priority = 1000
+	visible_when_empty = yes
+	scripted_gui = PRC_OCS_panel
 }

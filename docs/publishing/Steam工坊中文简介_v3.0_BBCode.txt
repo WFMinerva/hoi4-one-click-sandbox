@@ -1,0 +1,23 @@
+[h1]开局一键爽玩 | One-Click Sandbox Start[/h1]
+
+不想每次开局都重复输入控制台、研究科技学说、配置军工机构、重建设计编制，再逐地块安排工厂、机场、基建、炼油厂、船坞建设？
+
+本MOD通过零政治点决议快速完成沙盒开局——但绝不会超过正常游戏过程中能达到的程度，拒绝魔改！
+
+[h2]v3.0 · 从决议进入七栏面板[/h2]
+建议用 1936 年单人非铁人新局，暂停后打开「决议 → 开局一键爽玩」。只有玩家可以使用。支持简体中文和英语，本次实测游戏版本 1.20.2.1。
+[list]
+[*]常用：快速整备会应用基础预设、创建设计与七套师编制和一套空降总部，补充首批库存。保留现役师和国体。只要基础预设可以选「一键开局」。中共可能替换现任顾问。
+[*]科技与军事：按年份研究，提升学说精通、补突破点，单独补库或组建步兵。后勤统计次日刷新。改编现役陆军需要另行确认。
+[*]建设：按批次铺厂，补充交通、防御与大型设施。大部分工程进入原版施工队列，撤单后可刷新重查。
+[*]特研：全内容最多 49 项、49 组奖励、132 个选项。先完成项目，再手选或采用推荐，支持稍后继续。原版会逐项弹出完成通知。
+[*]内政与情报：调整民意和占领治理，选择一国互开军火市场，建立和升级情报机构。部分功能需要对应 DLC。
+[/list]
+[b]升级前请备份存档，只启用一个副本。[/b]旧档请从载入游戏进入。无法核实来源的奖励不会补发。已生效的操作需要读取操作前的存档才能撤销。
+
+[h2]One-Click Sandbox Start v3.0[/h2]
+Open Decisions while paused. Quick start applies the preset, creates designs, seven division templates and one airborne HQ, then adds initial stock. Field divisions and government stay in place. Logistics refreshes the next day. Use the other tabs for research, forces, construction, special projects, government and intelligence.
+
+Complete projects before choosing rewards. Review individual choices or apply recommendations. Some features depend on DLC. Most construction uses the normal queue.
+
+Tested on 1.20.2.1 in English and Simplified Chinese. Use a fresh single-player non-Ironman campaign and enable only one copy. Back up saves before upgrading. Unverified past rewards stay protected. Reload a pre-action save to undo changes.

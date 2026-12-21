@@ -8,6 +8,7 @@
 
 PRC_OCS_research_year_1936_effect = {
 	set_technology = {
+		popup = no
 		AST_war_carriers_tech = 1
 		GER_heavy_armored_car = 1
 		MUN_CZE_establish_air_defense_zones = 1
@@ -130,6 +131,7 @@ PRC_OCS_research_year_1936_effect = {
 
 PRC_OCS_research_year_1937_effect = {
 	set_technology = {
+		popup = no
 		concentrated_industry2 = 1
 		construction2 = 1
 		dispersed_industry2 = 1
@@ -144,13 +146,13 @@ PRC_OCS_research_year_1937_effect = {
 
 PRC_OCS_research_year_1938_effect = {
 	set_technology = {
+		popup = no
 		amphibious_tank_chassis = 1
 		armor_tech_2 = 1
 		basic_medium_tank_chassis = 1
 		computing_machine = 1
 		degaussing = 1
 		engine_tech_2 = 1
-		improved_fire_control_system = 1
 		improved_radio = 1
 		infantry_weapons2 = 1
 		land_fort_tech_1 = 1
@@ -161,11 +163,11 @@ PRC_OCS_research_year_1938_effect = {
 
 PRC_OCS_research_year_1939_effect = {
 	set_technology = {
+		popup = no
 		aa_cannon_1 = 1
 		aa_hmg = 1
 		advanced_depth_charges = 1
 		advanced_equipment_conversion = 1
-		advanced_fire_control_system = 1
 		advanced_machine_tools = 1
 		advanced_sonar = 1
 		antiair1 = 1
@@ -178,6 +180,7 @@ PRC_OCS_research_year_1939_effect = {
 		dispersed_industry3 = 1
 		excavation3 = 1
 		fuel_refining3 = 1
+		improved_fire_control_system = 1
 		improved_heavy_battery = 1
 		improved_infantry_weapons = 1
 		improved_light_battery = 1
@@ -207,6 +210,7 @@ PRC_OCS_research_year_1939_effect = {
 
 PRC_OCS_research_year_1940_effect = {
 	set_technology = {
+		popup = no
 		advanced_naval_mines = 1
 		advanced_ship_torpedo_launcher = 1
 		air_torpedoe_2 = 1
@@ -239,6 +243,8 @@ PRC_OCS_research_year_1940_effect = {
 
 PRC_OCS_research_year_1941_effect = {
 	set_technology = {
+		popup = no
+		advanced_fire_control_system = 1
 		advanced_light_tank_chassis = 1
 		advanced_oil_processing = 1
 		advanced_radio = 1
@@ -263,6 +269,7 @@ PRC_OCS_research_year_1941_effect = {
 
 PRC_OCS_research_year_1942_effect = {
 	set_technology = {
+		popup = no
 		SWE_lynx_armored_car = 1
 		advanced_computing_machine = 1
 		advanced_infantry_weapons = 1
@@ -293,6 +300,7 @@ PRC_OCS_research_year_1942_effect = {
 
 PRC_OCS_research_year_1943_effect = {
 	set_technology = {
+		popup = no
 		aa_cannon_2 = 1
 		advanced_heavy_tank_chassis = 1
 		advanced_medium_tank_chassis = 1
@@ -329,6 +337,7 @@ PRC_OCS_research_year_1943_effect = {
 
 PRC_OCS_research_year_1944_effect = {
 	set_technology = {
+		popup = no
 		advanced_dp_light_battery = 1
 		advanced_heavy_battery = 1
 		advanced_infantry_weapons2 = 1
@@ -350,6 +359,7 @@ PRC_OCS_research_year_1944_effect = {
 
 PRC_OCS_research_year_1945_effect = {
 	set_technology = {
+		popup = no
 		aa_cannon_3 = 1
 		bba_strategic_airlifter = 1
 		main_battle_tank_chassis = 1

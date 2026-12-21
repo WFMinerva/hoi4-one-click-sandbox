@@ -1,7 +1,7 @@
-version="2.9-test7"
+version="3.0"
 tags={
 	"Gameplay"
 	"Utilities"
 }
-name="开局一键爽玩 / One-Click Sandbox Start v2.9-test7"
-supported_version="1.19.*"
+name="开局一键爽玩 / One-Click Sandbox Start"
+supported_version="1.20.*"

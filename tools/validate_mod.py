@@ -18,6 +18,11 @@ REQUIRED_FILES = (
     ROOT / "NOTICE.md",
     ROOT / "descriptor.mod",
     ROOT / "thumbnail.png",
+    ROOT / "interface" / "PRC_OCS_panel.gui",
+    ROOT / "common" / "scripted_guis" / "PRC_OCS_panel.txt",
+    ROOT / "common" / "scripted_localisation" / "PRC_OCS_panel.txt",
+    ROOT / "common" / "scripted_triggers" / "PRC_OCS_panel_triggers.txt",
+    ROOT / "common" / "scripted_effects" / "PRC_OCS_panel_effects.txt",
     ROOT / "common" / "decisions" / "PRC_OCS_decisions.txt",
     ROOT / "common" / "decisions" / "categories" / "PRC_OCS_categories.txt",
     ROOT / "common" / "scripted_effects" / "PRC_OCS_effects.txt",
@@ -30,6 +35,15 @@ REQUIRED_FILES = (
     ROOT / "common" / "scripted_effects" / "PRC_OCS_stockpile_effects.txt",
     ROOT / "common" / "scripted_effects" / "PRC_OCS_template_effects.txt",
     ROOT / "events" / "PRC_OCS_events.txt",
+    ROOT / "events" / "PRC_OCS_confirm.txt",
+    ROOT / "common/scripted_effects/PRC_OCS_reward_effects.txt",
+    ROOT / "common/scripted_effects/PRC_OCS_selftest_effects.txt",
+    ROOT / "common/scripted_triggers/PRC_OCS_projects.txt",
+    ROOT / "common/on_actions/PRC_OCS_on_actions.txt",
+    ROOT / "localisation/simp_chinese/PRC_OCS_panel_l_simp_chinese.yml",
+    ROOT / "localisation/english/PRC_OCS_panel_l_english.yml",
+    ROOT / "events/PRC_OCS_selftest_events.txt",
+    *(ROOT / "events" / f"PRC_OCS_choice_events{suffix}.txt" for suffix in ("", "_air2", "_naval", "_more")),
     ROOT / "localisation" / "english" / "PRC_OCS_l_english.yml",
     ROOT / "localisation" / "simp_chinese" / "PRC_OCS_l_simp_chinese.yml",
     OUTER_MOD,
@@ -40,6 +54,7 @@ REQUIRED_FILES = (
 SCRIPT_DIRS = (
     ROOT / "common",
     ROOT / "events",
+    ROOT / "interface",
 )
 
 LOCALISATION_FILES = (
@@ -68,11 +83,13 @@ class Assignment:
 
 
 def collect_script_files() -> list[Path]:
-    """Gather every .txt file under SCRIPT_DIRS."""
+    """Collect Clausewitz scripts and interface definitions."""
     files: list[Path] = []
     for directory in SCRIPT_DIRS:
         if directory.is_dir():
-            files.extend(sorted(directory.rglob("*.txt")))
+            patterns = ("*.gui", "*.gfx") if directory.name == "interface" else ("*.txt",)
+            for pattern in patterns:
+                files.extend(sorted(directory.rglob(pattern)))
     return files
 
 
@@ -430,6 +447,177 @@ def check_script_structure(
     return effect_count, decision_count
 
 
+def check_panel_bindings(scripts: dict[Path, Block], keys: set[str], errors: list[str]) -> None:
+    """Validate the shipped GUI contract, independently of its Python compiler."""
+    effect_path = ROOT / "common/scripted_effects/PRC_OCS_panel_effects.txt"
+    local_path = ROOT / "common/scripted_localisation/PRC_OCS_panel.txt"
+    gui_path = ROOT / "common/scripted_guis/PRC_OCS_panel.txt"
+
+    def one(parent: Block, key: str) -> Block:
+        children = direct_blocks(parent, key)
+        if len(children) != 1:
+            errors.append(f"界面需要唯一的 {key}，实际为 {len(children)}")
+            return Block(assignments=[])
+        return children[0]
+
+    def scalar(parent: Block, key: str, value: str):
+        if direct_scalars(parent, key) != [value]:
+            errors.append(f"界面绑定缺少 {key} = {value}")
+
+    category = one(scripts[ROOT / "common/decisions/categories/PRC_OCS_categories.txt"], "PRC_OCS_category")
+    scalar(category, "scripted_gui", "PRC_OCS_panel")
+    scalar(category, "visible_when_empty", "yes")
+    scalar(one(category, "visible"), "is_ai", "no")
+    layout = one(scripts[ROOT / "interface/PRC_OCS_panel.gui"], "guiTypes")
+    window = one(layout, "containerWindowType")
+    scalar(window, "name", "PRC_OCS_panel")
+    panel = one(one(scripts[gui_path], "scripted_gui"), "PRC_OCS_panel")
+    scalar(panel, "context_type", "decision_category")
+    scalar(panel, "window_name", "PRC_OCS_panel")
+    scalar(one(panel, "visible"), "is_ai", "no")
+    scalar(one(panel, "ai_enabled"), "always", "no")
+    triggers, effects = one(panel, "triggers"), one(panel, "effects")
+    names, buttons = set(), set()
+    for widget in window.assignments:
+        if not isinstance(widget.value, Block) or widget.key not in ("buttonType", "instantTextBoxType", "iconType"):
+            continue
+        identifiers = direct_scalars(widget.value, "name")
+        if len(identifiers) != 1 or identifiers[0] in names:
+            errors.append(f"界面控件名称缺失或重名，第 {widget.line} 行")
+            continue
+        name = identifiers[0]
+        names.add(name)
+        if widget.key != "buttonType":
+            scalar(widget.value, "alwaystransparent", "yes")
+            continue
+        buttons.add(name)
+        one(triggers, name + "_visible")
+        scalar(one(triggers, name + "_click_enabled"), "is_ai", "no")
+        click = one(effects, name + "_click")
+        action = one(click, "if")
+        scalar(one(action, "limit"), "is_ai", "no")
+        target = "PRC_OCS_click_" + name + "_effect"
+        scalar(action, target, "yes")
+        dispatched = one(scripts[effect_path], target)
+        scalar(one(one(dispatched, "if"), "limit"), "is_ai", "no")
+    if not {f"ocs_tab{i}" for i in range(7)}.issubset(buttons):
+        errors.append("缺少主分类按钮")
+    if {a.key for a in effects.assignments} != {name + "_click" for name in buttons}:
+        errors.append("按钮与点击效果未一一对应")
+    for item in triggers.assignments:
+        if item.key.removesuffix("_visible").removesuffix("_click_enabled") not in names:
+            errors.append(f"界面条件引用了不存在的控件 {item.key}")
+
+    dynamic = set()
+    for item in direct_blocks(scripts[local_path], "defined_text"):
+        tokens = direct_scalars(item, "name")
+        if len(tokens) != 1 or tokens[0] in dynamic:
+            errors.append(f"动态文本缺少名称或重名 {tokens}")
+        dynamic.update(tokens)
+        for choice in direct_blocks(item, "text"):
+            values = direct_scalars(choice, "localization_key")
+            if len(values) != 1 or values[0] not in keys:
+                errors.append(f"动态文本缺少双语本地化 {values}")
+    references = set()
+    for relative in ("interface/PRC_OCS_panel.gui", "localisation/english/PRC_OCS_panel_l_english.yml",
+                     "localisation/simp_chinese/PRC_OCS_panel_l_simp_chinese.yml"):
+        references.update(re.findall(r"\[ROOT\.(PRC_OCS_\w+)\]", read_utf8(ROOT / relative)))
+    for token in sorted(references - dynamic):
+        errors.append(f"动态文本未定义 {token}")
+    for widget, _ in walk_blocks(window):
+        for prop in ("buttonText", "text", "pdx_tooltip"):
+            for text in direct_scalars(widget, prop):
+                if text.startswith("PRC_OCS_") and text not in keys:
+                    errors.append(f"控件文本未定义 {text}")
+
+    # Check all nested effects/triggers. A misspelled PRC_OCS_* = yes used to
+    # survive both balanced-brace checks and localization-key comparisons.
+    definitions = {}
+    for path, tree in scripts.items():
+        if path.parent.name not in {"scripted_triggers", "scripted_effects"}:
+            continue
+        for entry in tree.assignments:
+            if entry.key in definitions:
+                errors.append(f"效果或触发器名称重复 {entry.key}")
+            definitions[entry.key] = path
+    event_ids = set()
+    invoked_events = set()
+    for path, tree in scripts.items():
+        if path.parent.name == "events":
+            for event in direct_blocks(tree, "country_event"):
+                ids = direct_scalars(event, "id")
+                if len(ids) != 1 or ids[0] in event_ids:
+                    errors.append(f"事件编号缺失或重复 {ids}")
+                event_ids.update(ids)
+                for part, _ in walk_blocks(event):
+                    for prop in ("title", "desc", "name"):
+                        for key in direct_scalars(part, prop):
+                            if key.startswith("PRC_OCS") and key not in keys:
+                                errors.append(f"事件文本未定义 {key}")
+        for part, _ in walk_blocks(tree):
+            for entry in part.assignments:
+                if (entry.key == "country_event" and isinstance(entry.value, Block)
+                        and (path.parent.name != "events" or part is not tree)):
+                    invoked_events.update(key for key in direct_scalars(entry.value, "id")
+                                          if key.startswith("PRC_OCS"))
+                if (entry.key.startswith("PRC_OCS_") and entry.value in ("yes", "no")
+                        and entry.key not in definitions):
+                    errors.append(f"{path.name}:{entry.line} 未定义的效果或触发器 {entry.key}")
+                if entry.key in {"every_controlled_state", "any_controlled_state"} and isinstance(entry.value, Block):
+                    predicates = direct_blocks(entry.value, "limit") or [entry.value]
+                    if not any(has_direct_scalar(test, "is_owned_by", "ROOT")
+                               for predicate in predicates for test in direct_blocks(predicate, "NOT")):
+                        errors.append(f"{path.name}:{entry.line} 占领区操作没有排除自有州")
+    for missing in sorted(invoked_events - event_ids):
+        errors.append(f"未定义的事件 {missing}")
+
+    # Check the shipped script independently of the code generator. A native
+    # event may survive a reload, even when the new panel is not open.
+    events = scripts[ROOT / "events/PRC_OCS_confirm.txt"]
+    expected = {f"PRC_OCS_confirm.{n}" for n in (54, 132, 133, 135, 142, 221)}
+    if not expected <= invoked_events:
+        errors.append("高影响操作缺少原生确认事件")
+    for event in direct_blocks(events, "country_event"):
+        ids = direct_scalars(event, "id")
+        if not ids or ids[0] not in expected:
+            errors.append(f"未登记的确认事件 {ids}")
+            continue
+        number = ids[0].split(".")[-1]
+        ready = "PRC_OCS_dialog_ready_" + number
+        scalar(event, "timeout_days", "1")
+        scalar(event, "is_triggered_only", "yes")
+        scalar(one(event, "trigger"), ready, "yes")
+        options = direct_blocks(event, "option")
+        if len(options) != 2:
+            errors.append(f"{ids[0]} 必须有且仅有取消和确认两个选项")
+            continue
+        cancel, confirm = options
+        scalar(cancel, "name", "PRC_OCS_ui_cancel")
+        if sorted(a.key for a in cancel.assignments) != ["ai_chance", "hidden_effect", "name"]:
+            errors.append(f"{ids[0]} 默认选项必须随时可取消且没有额外效果")
+        scalar(one(cancel, "ai_chance"), "factor", "1")
+        scalar(one(confirm, "ai_chance"), "factor", "0")
+        scalar(one(confirm, "trigger"), ready, "yes")
+        for option, verb in ((cancel, "decline"), (confirm, "accept")):
+            target = f"PRC_OCS_{verb}_{number}_effect"
+            call = one(option, "hidden_effect")
+            if len(call.assignments) != 1:
+                errors.append(f"{ids[0]} 不能绕过确认校验直接执行")
+            scalar(call, target, "yes")
+            action = one(one(scripts[effect_path], target), "if")
+            limit = one(action, "limit")
+            scalar(limit, "is_ai", "no")
+            scalar(limit, "has_country_flag", "PRC_OCS_dialog_pending")
+            if verb == "accept":
+                scalar(one(one(action, "if"), "limit"), ready, "yes")
+
+    daily = one(one(scripts[ROOT / "common/on_actions/PRC_OCS_on_actions.txt"], "on_actions"), "on_daily")
+    scalar(one(one(one(daily, "effect"), "if"), "limit"), "is_ai", "no")
+    if any(a.key in ("every_country", "every_other_country", "every_state")
+           for part, _ in walk_blocks(daily) for a in part.assignments):
+        errors.append("on_daily 已按国家触发，禁止重复遍历世界")
+
+
 def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
@@ -450,8 +638,10 @@ def main() -> int:
         errors.append("descriptor.mod 缺少 version 字段")
     else:
         name = descriptor_value(descriptor, "name") or ""
-        if f"v{version}" not in name:
-            errors.append(f"descriptor.mod 的 name 未包含版本 v{version}")
+        # HOI4 stores the entire display name in save headers. A changing name
+        # breaks Continue, even with an unchanged path (live 2.9 -> 3.0 test).
+        if name != "开局一键爽玩 / One-Click Sandbox Start":
+            errors.append("descriptor.mod 的 name 必须固定不变，版本只写入 version 字段")
         check_version_metadata(version, errors)
 
 
@@ -468,8 +658,8 @@ def main() -> int:
     if descriptor_value(outer, "path") != expected_path:
         errors.append(f"外部 .mod 的 path 必须为 {expected_path!r}")
 
-    if descriptor_value(descriptor, "supported_version") != "1.19.*":
-        warnings.append("supported_version 已偏离已验证基准 1.19.*")
+    if descriptor_value(descriptor, "supported_version") != "1.20.*":
+        warnings.append("supported_version 已偏离已验证基准 1.20.*")
 
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
     if "GNU GENERAL PUBLIC LICENSE" not in license_text:
@@ -501,8 +691,12 @@ def main() -> int:
         for parse_error in parse_errors:
             errors.append(f"{path.relative_to(ROOT)}：{parse_error}")
 
-    localisation_sets: dict[Path, set[str]] = {}
-    for path in LOCALISATION_FILES:
+    localisation_sets: dict[Path, set[str]] = {p: set() for p in LOCALISATION_FILES}
+    extra_files = {
+        path: original for original in LOCALISATION_FILES
+        for path in original.parent.rglob("*.yml")
+    }
+    for path, original in extra_files.items():
         data = path.read_bytes()
         if not data.startswith(b"\xef\xbb\xbf"):
             errors.append(f"{path.relative_to(ROOT)} 缺少 UTF-8 BOM")
@@ -512,10 +706,13 @@ def main() -> int:
             errors.append(f"{path.relative_to(ROOT)} 不是有效 UTF-8：{exc}")
             continue
         decoded = data.decode("utf-8-sig")
+        if not decoded.startswith(f"l_{original.parent.name}:"):
+            errors.append(f"{path.relative_to(ROOT)} 的语言头与目录不一致")
         for format_error in localisation_line_errors(decoded):
             errors.append(f"{path.relative_to(ROOT)}：{format_error}")
         keys, duplicates = localisation_keys(path)
-        localisation_sets[path] = keys
+        duplicates = set(duplicates) | (keys & localisation_sets[original])
+        localisation_sets[original].update(keys)
         for duplicate in duplicates:
             errors.append(f"{path.relative_to(ROOT)} 的本地化键重复：{duplicate}")
 
@@ -536,6 +733,7 @@ def main() -> int:
     decision_count = 0
     if len(parsed_scripts) == len(script_files):
         effect_count, decision_count = check_script_structure(parsed_scripts, errors)
+        check_panel_bindings(parsed_scripts, localisation_sets[LOCALISATION_FILES[0]], errors)
 
     for warning in warnings:
         print(f"WARNING: {warning}")

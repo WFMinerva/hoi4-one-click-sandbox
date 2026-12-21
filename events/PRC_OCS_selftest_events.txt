@@ -8,9 +8,10 @@ country_event = {
  desc = PRC_OCS_selftest.1.d
  picture = GFX_report_event_generic_research_lab
  is_triggered_only = yes
+ trigger = { is_ai = no }
 
  option = {
   name = PRC_OCS_selftest.1.a
-  PRC_OCS_selftest_run_suite = yes
+  if = { limit = { is_ai = no } PRC_OCS_selftest_run_suite = yes }
  }
 }

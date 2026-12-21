@@ -1,28 +1,17 @@
-# v2.0 — Orchestration layer
-# This file retains the three orchestration effects (resupply, add_points,
-# initialize) that compose the domain-specific effects defined in the
-# companion files under common/scripted_effects/.
-#
-# Domain effects have been split into:
-#   PRC_OCS_research_effects.txt      — research_all, configure_doctrines, configure_spirits
-#   PRC_OCS_mio_effects.txt           — boost_all_mios, appoint_advisors, configure_mios
-#   PRC_OCS_equipment_effects.txt     — create_variants, create_generic_variants
-#   PRC_OCS_template_effects.txt      — create_templates, create_generic_templates
-#   PRC_OCS_stockpile_effects.txt     — add_stockpile, add_generic_stockpile
-#   PRC_OCS_construction_effects.txt  — unlock_all_shared_slots, queue_transport_and_bases,
-#                                        queue_petrochemical_program, queue_coastal_dockyards,
-#                                        queue_civilian_industry, queue_national_defenses,
-#                                        unlock_current_state_shared_slots,
-#                                        refresh_industrial_priority_flags,
-#                                        build_target_supply_nodes
-#   PRC_OCS_military_effects.txt      — raise_24_infantry_divisions, reorganize_all_divisions
-#   PRC_OCS_special_project_effects.txt — complete air/land/naval/nuclear/rocket
-#                                        special project trees (Gotterdammerung)
-#
-# The engine loads every .txt file under common/scripted_effects/ automatically,
-# so resolution of effect names across files works without any extra wiring.
-
+# The UI and the opening sequence use this same delivery path.
 PRC_OCS_resupply_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			PRC_OCS_can_stock = yes
+		}
+		PRC_OCS_issue_stock_effect = yes
+		set_country_flag = PRC_OCS_stock_issued
+		set_country_flag = { flag = PRC_OCS_stock_cd value = 1 days = 2 }
+	}
+}
+
+PRC_OCS_issue_stock_effect = {
 	if = {
 		limit = {
 			OR = {
@@ -47,31 +36,102 @@ PRC_OCS_add_points_effect = {
 	air_experience = 99999
 }
 
-# v2.0b: generic countries now receive neutral equipment designs, eight division
-# templates and the full supported stockpile. PRC retains its Chinese design names,
-# advisers and configured MIO traits. Existing divisions are never changed here.
-# v2.9-test2: preset designs/templates and the stockpile split out into the
-# independent decisions PRC_OCS_create_preset_designs / PRC_OCS_add_stockpile.
+# All optional steps have independent receipts. Do not reapply a preset
+# selected earlier through Tech or Forces. A legacy initialized flag wins.
 PRC_OCS_initialize_effect = {
-	PRC_OCS_research_all_effect = yes
-	PRC_OCS_configure_doctrines_effect = yes
-	PRC_OCS_configure_spirits_effect = yes
-	PRC_OCS_configure_shared_mios_effect = yes
+	if = {
+		limit = { is_ai = no NOT = { has_country_flag = PRC_OCS_initialized } }
+		if = {
+			limit = { NOT = { has_country_flag = PRC_OCS_tech_done } }
+			PRC_OCS_research_all_effect = yes
+			set_country_flag = PRC_OCS_tech_done
+		}
+		if = {
+			limit = { NOT = { has_country_flag = PRC_OCS_doctrine_done } }
+			PRC_OCS_configure_doctrines_effect = yes
+			set_country_flag = PRC_OCS_doctrine_done
+		}
+		if = {
+			limit = { NOT = { has_country_flag = PRC_OCS_spirits_done } }
+			PRC_OCS_configure_spirits_effect = yes
+			set_country_flag = PRC_OCS_spirits_done
+		}
+		PRC_OCS_apply_routes_effect = yes
+		if = {
+			limit = { OR = { tag = PRC original_tag = PRC } }
+			PRC_OCS_appoint_advisors_effect = yes
+		}
+		set_country_flag = PRC_OCS_initialized
+	}
+}
 
+PRC_OCS_apply_routes_effect = {
 	if = {
 		limit = {
-			OR = {
-				tag = PRC
-				original_tag = PRC
+			is_ai = no
+			has_dlc = "Arms Against Tyranny"
+			NOT = { has_country_flag = PRC_OCS_routes_done }
+			NOT = { has_country_flag = PRC_OCS_initialized }
+		}
+		PRC_OCS_configure_shared_mios_effect = yes
+		if = {
+			limit = { OR = { tag = PRC original_tag = PRC } }
+			PRC_OCS_configure_mios_effect = yes
+		}
+		set_country_flag = PRC_OCS_routes_done
+	}
+}
+
+PRC_OCS_designs_effect = {
+	if = {
+		limit = { is_ai = no PRC_OCS_needs_designs = yes }
+		# Names are stable references for stock deliveries. Generate variants
+		# only on the first run, even if a division template was later removed.
+		if = {
+			limit = {
+				NOT = { has_country_flag = PRC_OCS_preset_designs_created }
+				NOT = { has_country_flag = PRC_OCS_variants_created }
+			}
+			PRC_OCS_prepare_platforms_effect = yes
+			if = {
+				limit = { PRC_OCS_platforms_ready = yes }
+				if = {
+					limit = { OR = { tag = PRC original_tag = PRC } }
+					PRC_OCS_create_variants_effect = yes
+				}
+				else = { PRC_OCS_create_generic_variants_effect = yes }
+				set_country_flag = PRC_OCS_variants_created
 			}
 		}
-		PRC_OCS_appoint_advisors_effect = yes
-		PRC_OCS_configure_mios_effect = yes
-		set_country_flag = PRC_OCS_initialized
-		country_event = { id = PRC_OCS.1 }
+		if = {
+			limit = { OR = { tag = PRC original_tag = PRC } }
+			PRC_OCS_create_templates_effect = yes
+		}
+		else = { PRC_OCS_create_generic_templates_effect = yes }
+		if = {
+			limit = {
+				PRC_OCS_templates_exist = yes
+				OR = {
+					has_country_flag = PRC_OCS_preset_designs_created
+					has_country_flag = PRC_OCS_variants_created
+				}
+			}
+			set_country_flag = PRC_OCS_preset_designs_created
+		}
 	}
-	else = {
-		set_country_flag = PRC_OCS_initialized
-		country_event = { id = PRC_OCS.7 }
+}
+
+PRC_OCS_quick_effect = {
+	if = {
+		limit = { is_ai = no PRC_OCS_needs_quick = yes }
+		PRC_OCS_initialize_effect = yes
+		if = {
+			limit = { has_country_flag = PRC_OCS_initialized }
+			PRC_OCS_designs_effect = yes
+			if = {
+				limit = { PRC_OCS_first_stock = yes PRC_OCS_can_stock = yes }
+				PRC_OCS_resupply_effect = yes
+			}
+		}
 	}
 }

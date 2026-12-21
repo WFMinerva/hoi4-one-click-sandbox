@@ -10,7 +10,7 @@ PRC_OCS_raise_24_infantry_divisions_effect = {
 			count = 24
 		}
 	}
-	country_event = { id = PRC_OCS.11 hours = 6 }
+
 }
 
 # Universal, one-time and internally idempotent. PRC/original-PRC countries use
@@ -32,7 +32,7 @@ PRC_OCS_evolve_special_project_forces_effect = {
 		PRC_OCS_create_generic_evolved_templates_effect = yes
 	}
 	set_country_flag = PRC_OCS_special_project_forces_evolved
-	country_event = { id = PRC_OCS.13 }
+
 }
 
 PRC_OCS_reorganize_all_divisions_effect = {
@@ -42,6 +42,6 @@ PRC_OCS_reorganize_all_divisions_effect = {
 		}
 	}
 	set_country_flag = PRC_OCS_army_reorganized
-	country_event = { id = PRC_OCS.8 }
+
 }
 

@@ -1,3 +1,5 @@
+# Issue only the named variant for AT cars and mechanized III. On 1.20,
+# an unqualified request can resolve to the same design and double the grant.
 PRC_OCS_add_generic_stockpile_effect = {
 	add_equipment_to_stockpile = {
 		type = explosive_ammo_equipment_1
@@ -36,15 +38,7 @@ PRC_OCS_add_generic_stockpile_effect = {
 		amount = 1000000
 	}
 	add_equipment_to_stockpile = {
-		type = armored_car_at_equipment
-		amount = 1000000
-	}
-	add_equipment_to_stockpile = {
 		type = amphibious_mechanized_equipment_2
-		amount = 1000000
-	}
-	add_equipment_to_stockpile = {
-		type = mechanized_equipment_3
 		amount = 1000000
 	}
 	add_equipment_to_stockpile = {
@@ -245,15 +239,7 @@ PRC_OCS_add_stockpile_effect = {
 		amount = 1000000
 	}
 	add_equipment_to_stockpile = {
-		type = armored_car_at_equipment
-		amount = 1000000
-	}
-	add_equipment_to_stockpile = {
 		type = amphibious_mechanized_equipment_2
-		amount = 1000000
-	}
-	add_equipment_to_stockpile = {
-		type = mechanized_equipment_3
 		amount = 1000000
 	}
 	add_equipment_to_stockpile = {

@@ -1,0 +1,805 @@
+{
+  "15": {
+    "project": "sp_air_jet_engine",
+    "choice": "b",
+    "done": "air_jet_choice_done",
+    "zh": [
+      "喷气引擎",
+      "轻型飞机|研究加成 50% × 1",
+      "通用航空|研究加成 25% × 2",
+      "中型飞机|研究加成 50% × 1"
+    ],
+    "en": [
+      "Jet engines",
+      "Light aircraft|50% research bonus x1",
+      "Air equipment|25% research bonus x2",
+      "Medium aircraft|50% research bonus x1"
+    ]
+  },
+  "16": {
+    "project": "sp_air_axial_jet_engine",
+    "choice": "b",
+    "done": "air_axial_choice_done",
+    "zh": [
+      "轴流式喷气引擎",
+      "轻型飞机|研究加成 50% × 1",
+      "通用航空|研究加成 33% × 2",
+      "中型飞机|研究加成 50% × 1"
+    ],
+    "en": [
+      "Axial jet engines",
+      "Light aircraft|50% research bonus x1",
+      "Air equipment|33% research bonus x2",
+      "Medium aircraft|50% research bonus x1"
+    ]
+  },
+  "17": {
+    "project": "sp_air_supersonic_jet",
+    "choice": "b",
+    "done": "air_supersonic_choice_done",
+    "zh": [
+      "超音速战斗机",
+      "降低造价|造价 −10%，速度与航程 −5%，可靠性 −10%",
+      "折中|可靠性 +3%",
+      "强化性能|机动、防御、可靠性 +5%，造价 +10%"
+    ],
+    "en": [
+      "Supersonic fighters",
+      "Reduce costs|Cost -10%, speed and range -5%, reliability -10%",
+      "Compromise|Reliability +3%",
+      "Performance|Agility, defense and reliability +5%, cost +10%"
+    ]
+  },
+  "22": {
+    "project": "sp_air_earthshaker_bomb",
+    "choice": "b",
+    "done": "sp_air_earthshaker_bomb_unique_reward_choice_done",
+    "zh": [
+      "地震炸弹",
+      "精确瞄准|对海瞄准 +10%",
+      "强化威力|对海攻击与轰炸 +5%",
+      "兼顾两者|对海瞄准 +10%，对海攻击、轰炸和造价 +5%"
+    ],
+    "en": [
+      "Earthquake bombs",
+      "Targeting|Naval targeting +10%",
+      "Power|Naval attack and bombing +5%",
+      "Both improvements|Targeting +10%, naval attack, bombing, cost +5%"
+    ]
+  },
+  "23": {
+    "project": "sp_air_helicopter",
+    "choice": "b",
+    "done": "sp_air_helicopter_unique_reward_choice_done",
+    "zh": [
+      "直升机",
+      "改进机动|速度 +10%，油耗与造价 +5%",
+      "安全措施|可靠性 +5%",
+      "增加装甲|装甲、防御、突破 +10%，油耗 +15%，造价 +10%"
+    ],
+    "en": [
+      "Helicopters",
+      "Mobility|Speed +10%, fuel use and cost +5%",
+      "Safety|Reliability +5%",
+      "Protection|Armor, defense, breakthrough +10%, fuel +15%, cost +10%"
+    ]
+  },
+  "24": {
+    "project": "sp_air_intercontinental_bomber",
+    "choice": "a",
+    "done": "sp_air_intercontinental_bomber_unique_reward_choice_done",
+    "zh": [
+      "洲际轰炸机",
+      "小幅改进|可靠性 +5%",
+      "增加载荷|轰炸 +15%，空防 −5%，空战 −10%",
+      "加强防护|空防 +15%，空战与轰炸 −10%"
+    ],
+    "en": [
+      "Intercontinental bombers",
+      "Small improvements|Reliability +5%",
+      "Payload|Bombing +15%, air defense -5%, air attack -10%",
+      "Protection|Air defense +15%, attack and bombing -10%"
+    ]
+  },
+  "25": {
+    "project": "sp_air_mothership_aircraft",
+    "choice": "b",
+    "done": "sp_air_mothership_unique_reward_choice_done",
+    "zh": [
+      "空天母舰",
+      "敏捷与速度|机动与速度 +10%，油耗 +15%",
+      "安全可靠|可靠性 +10%",
+      "强化火力|空防与空战 +10%，造价 +10%"
+    ],
+    "en": [
+      "Motherships",
+      "Mobility|Agility and speed +10%, fuel use +15%",
+      "Reliability|Reliability +10%",
+      "Firepower|Air defense, attack and cost +10%"
+    ]
+  },
+  "26": {
+    "project": "sp_land_stronghold_network",
+    "choice": "a",
+    "done": "sp_land_reward_stronghold_network_breakthrough_in_concrete_reinforcement_01_choice_done",
+    "zh": [
+      "要塞群 · 加固一",
+      "记录发现|要塞或建筑研究加成 50% × 1",
+      "用于项目|已完成项目不再获得进度"
+    ],
+    "en": [
+      "Strongholds · concrete I",
+      "Record findings|Fortification or construction research +50% x1",
+      "Use in project|No further progress on a finished project"
+    ]
+  },
+  "27": {
+    "project": "sp_land_stronghold_network",
+    "choice": "a",
+    "done": "sp_land_reward_stronghold_network_breakthrough_in_concrete_reinforcement_02_choice_done",
+    "zh": [
+      "要塞群 · 加固二",
+      "记录发现|研究 +75% × 1，符合条件的闲置陆军科学家另加经验",
+      "用于项目|已完成项目不再获得进度"
+    ],
+    "en": [
+      "Strongholds · concrete II",
+      "Record findings|Research +75% x1, eligible idle land scientist XP",
+      "Use in project|No further progress on a finished project"
+    ]
+  },
+  "28": {
+    "project": "sp_land_stronghold_network",
+    "choice": "a",
+    "done": "sp_land_reward_stronghold_network_communication_system_overhaul_choice_done",
+    "zh": [
+      "要塞群 · 通信",
+      "标准化|要塞或建筑研究加成 25% × 1",
+      "深入研究|不额外授予研究加成"
+    ],
+    "en": [
+      "Strongholds · communications",
+      "Standardize|Fortification or construction research +25% x1",
+      "Further study|No extra research bonus"
+    ]
+  },
+  "54": {
+    "project": "sp_land_land_cruiser",
+    "choice": "a",
+    "done": "sp_land_reward_land_cruiser_chassis_choice_done",
+    "zh": [
+      "陆地巡洋舰 · 底盘",
+      "重设计底盘|可靠性 +5%",
+      "加固底盘|装甲 +5%，可靠性 −3%",
+      "轻量化材料|装甲 −5%"
+    ],
+    "en": [
+      "Land cruiser · chassis",
+      "Redesign|Reliability +5%",
+      "Reinforce|Armor +5%, reliability -3%",
+      "Lightweight materials|Armor -5%"
+    ]
+  },
+  "55": {
+    "project": "sp_land_land_cruiser",
+    "choice": "c",
+    "done": "sp_land_reward_land_cruiser_engine_choice_done",
+    "zh": [
+      "陆地巡洋舰 · 发动机",
+      "保持现状|无额外加成",
+      "调整引擎|速度 +5%",
+      "研发新引擎|可靠性与速度 +5%"
+    ],
+    "en": [
+      "Land cruiser · engine",
+      "Keep engine|No additional bonus",
+      "Tune engine|Speed +5%",
+      "New engine|Reliability and speed +5%"
+    ]
+  },
+  "56": {
+    "project": "sp_land_land_cruiser",
+    "choice": "",
+    "done": "sp_land_reward_land_cruiser_turret_choice_done",
+    "zh": [
+      "陆地巡洋舰 · 炮塔",
+      "保留原设计|无额外加成",
+      "简化设计|造价 −2%，突破 −3%",
+      "重设计炮塔|突破与速度 +3%，造价 +5%"
+    ],
+    "en": [
+      "Land cruiser · turret",
+      "Keep turret|No additional bonus",
+      "Simplify|Cost -2%, breakthrough -3%",
+      "Redesign|Breakthrough and speed +3%, cost +5%"
+    ]
+  },
+  "57": {
+    "project": "sp_land_land_cruiser",
+    "choice": "",
+    "done": "sp_land_reward_land_cruiser_track_choice_done",
+    "zh": [
+      "陆地巡洋舰 · 履带",
+      "沿用履带|无额外加成",
+      "减少装甲|装甲 −3%",
+      "加固履带|可靠性 +5%，造价 +3%"
+    ],
+    "en": [
+      "Land cruiser · tracks",
+      "Keep tracks|No additional bonus",
+      "Reduce armor|Armor -3%",
+      "Reinforce|Reliability +5%, cost +3%"
+    ]
+  },
+  "58": {
+    "project": "sp_land_land_cruiser",
+    "choice": "b",
+    "done": "sp_land_reward_land_cruiser_communication_choice_done",
+    "zh": [
+      "陆地巡洋舰 · 通信",
+      "保持现状|无额外加成",
+      "高级通信|突破 +3%",
+      "改内部布局|突破与防御 +3%，造价 +2%"
+    ],
+    "en": [
+      "Land cruiser · communications",
+      "Keep equipment|No additional bonus",
+      "Advanced radio|Breakthrough +3%",
+      "New layout|Breakthrough and defense +3%, cost +2%"
+    ]
+  },
+  "59": {
+    "project": "sp_land_land_cruiser",
+    "choice": "b",
+    "done": "sp_land_reward_land_cruiser_assembly_choice_done",
+    "zh": [
+      "陆地巡洋舰 · 装配",
+      "全程应用|可靠性 +7%，造价 +5%",
+      "关键部件|可靠性 +3%"
+    ],
+    "en": [
+      "Land cruiser · assembly",
+      "All parts|Reliability +7%, cost +5%",
+      "Key components|Reliability +3%"
+    ]
+  },
+  "60": {
+    "project": "sp_land_land_cruiser",
+    "choice": "b",
+    "done": "sp_land_reward_land_cruiser_suspension_choice_done",
+    "zh": [
+      "陆地巡洋舰 · 悬挂",
+      "全液气悬挂|可靠性与速度 +3%，造价 +5%",
+      "仅后部组件|可靠性 +3%"
+    ],
+    "en": [
+      "Land cruiser · suspension",
+      "Full hydropneumatic|Reliability and speed +3%, cost +5%",
+      "Rear only|Reliability +3%"
+    ]
+  },
+  "61": {
+    "project": "sp_land_land_cruiser",
+    "choice": "",
+    "done": "sp_land_reward_land_cruiser_ammunition_choice_done",
+    "zh": [
+      "陆地巡洋舰 · 弹药",
+      "保持现状|无额外加成",
+      "调整布局|突破 +3%，造价 +2%",
+      "新储存系统|突破 +5%，可靠性 +3%，造价 +5%"
+    ],
+    "en": [
+      "Land cruiser · ammunition",
+      "Keep storage|No additional bonus",
+      "Adjust layout|Breakthrough +3%, cost +2%",
+      "New storage|Breakthrough +5%, reliability +3%, cost +5%"
+    ]
+  },
+  "62": {
+    "project": "sp_land_super_heavy_howitzer",
+    "choice": "",
+    "done": "sp_land_reward_super_heavy_howitzer_focus_preference_choice_done",
+    "zh": [
+      "超重型榴弹炮",
+      "保持平衡|无额外加成",
+      "优先火力|软攻 +5%，附带损伤与造价 +10%",
+      "快速生产|造价 −15%，软攻 −5%，附带损伤 −10%"
+    ],
+    "en": [
+      "Super-heavy howitzers",
+      "Balanced|No additional bonus",
+      "Firepower|Soft attack +5%, collateral damage and cost +10%",
+      "Fast production|Cost -15%, soft attack -5%, collateral damage -10%"
+    ]
+  },
+  "63": {
+    "project": "sp_land_self_propelled_super_heavy_howitzer",
+    "choice": "",
+    "done": "sp_land_reward_self_propelled_super_heavy_howitzer_focus_preference_choice_done",
+    "zh": [
+      "自行超重型榴弹炮",
+      "保持平衡|无额外加成",
+      "优先火力|软攻 +5%，附带损伤与造价 +10%",
+      "快速生产|造价 −15%，软攻 −5%，附带损伤 −10%"
+    ],
+    "en": [
+      "Self-propelled howitzers",
+      "Balanced|No additional bonus",
+      "Firepower|Soft attack +5%, collateral damage and cost +10%",
+      "Fast production|Cost -15%, soft attack -5%, collateral damage -10%"
+    ]
+  },
+  "19": {
+    "project": "sp_naval_cruiser_submarine",
+    "choice": "",
+    "done": "naval_cruiser_sub_choice_done",
+    "zh": [
+      "巡洋潜艇",
+      "灵活运用|解锁巡洋潜艇科技与附加油箱模块",
+      "武装|鱼雷攻击 +10%"
+    ],
+    "en": [
+      "Cruiser submarines",
+      "Flexible operations|Unlock cruiser submarine technology and extra fuel tanks",
+      "Armament|Torpedo attack +10%"
+    ]
+  },
+  "20": {
+    "project": "sp_naval_fleet_submarine",
+    "choice": "a",
+    "done": "naval_fleet_sub_choice_done",
+    "zh": [
+      "舰队潜艇",
+      "攻击与隐蔽|速度与鱼雷攻击 +5%，可见度 −3%",
+      "可靠与防护|可靠性与船体强度 +5%，天气惩罚 −10%"
+    ],
+    "en": [
+      "Fleet submarines",
+      "Attack and stealth|Speed and torpedo attack +5%, visibility -3%",
+      "Protection|Reliability and HP +5%, weather penalty -10%"
+    ]
+  },
+  "21": {
+    "project": "sp_naval_torpedo_cruiser",
+    "choice": "a",
+    "done": "naval_torpedo_cruiser_choice_done",
+    "zh": [
+      "雷击巡洋舰",
+      "鱼雷|命中 +10%，攻击 +15%",
+      "副炮|火炮命中 +15%，轻炮攻击与穿甲 +10%"
+    ],
+    "en": [
+      "Torpedo cruisers",
+      "Torpedoes|Hit chance +10%, attack +15%",
+      "Secondary guns|Gun hit chance +15%, light attack and piercing +10%"
+    ]
+  },
+  "29": {
+    "project": "sp_naval_escort_carrier",
+    "choice": "b",
+    "done": "sp_naval_escort_carrier_unique_reward_a_choice_done",
+    "zh": [
+      "护航航母 · 船体",
+      "行动范围|航程 +15%，造价 +5%",
+      "加强船体|船体强度 +5%，可靠性 +10%",
+      "提高航速|航速 +15%，造价 +2.5%"
+    ],
+    "en": [
+      "Escort carriers · hull",
+      "Range|Range +15%, cost +5%",
+      "Reinforce hull|HP +5%, reliability +10%",
+      "Speed|Speed +15%, cost +2.5%"
+    ]
+  },
+  "30": {
+    "project": "sp_naval_escort_carrier",
+    "choice": "b",
+    "done": "sp_naval_escort_carrier_unique_reward_b_choice_done",
+    "zh": [
+      "护航航母 · 探测",
+      "潜艇|潜艇探测 +12.5%",
+      "兼顾两者|潜艇与水面探测 +5%",
+      "水面舰艇|水面探测 +12.5%"
+    ],
+    "en": [
+      "Escort carriers · detection",
+      "Submarines|Sub detection +12.5%",
+      "Balanced|Sub and surface detection +5%",
+      "Surface ships|Surface detection +12.5%"
+    ]
+  },
+  "31": {
+    "project": "sp_naval_ice_carrier",
+    "choice": "a",
+    "done": "sp_naval_ice_carrier_unique_reward_a_choice_done",
+    "zh": [
+      "冰航母",
+      "适应海况|海况惩罚 −15%",
+      "加固船体|造价 +5%，船体强度 +10%"
+    ],
+    "en": [
+      "Ice carriers",
+      "Seakeeping|Weather penalty -15%",
+      "Hull|Cost +5%, HP +10%"
+    ]
+  },
+  "32": {
+    "project": "sp_naval_midget_submarine",
+    "choice": "b",
+    "done": "sp_naval_midget_submarine_unique_reward_a_choice_done",
+    "zh": [
+      "袖珍潜艇",
+      "提升隐蔽|可见度 −10%，航程 −20%",
+      "降低爆炸风险|可靠性 +10%",
+      "增加航程|航程 +20%，可见度 +10%"
+    ],
+    "en": [
+      "Midget submarines",
+      "Stealth|Visibility -10%, range -20%",
+      "Safer design|Reliability +10%",
+      "Range|Range +20%, visibility +10%"
+    ]
+  },
+  "33": {
+    "project": "sp_naval_modern_battleship",
+    "choice": "a",
+    "done": "sp_naval_modern_battleship_unique_reward_a_choice_done",
+    "zh": [
+      "现代战列舰 · 火力",
+      "重炮|命中 +20%，攻击与穿甲 +15%",
+      "机动|航速 +10%，水面探测 +15%，可见度 −7%",
+      "轻炮|命中与攻击 +10%，穿甲 +15%"
+    ],
+    "en": [
+      "Modern battleships · guns",
+      "Heavy guns|Hit chance +20%, attack and piercing +15%",
+      "Maneuver|Speed +10%, detection +15%, visibility -7%",
+      "Light guns|Hit chance and attack +10%, piercing +15%"
+    ]
+  },
+  "34": {
+    "project": "sp_naval_modern_battleship",
+    "choice": "a",
+    "done": "sp_naval_modern_battleship_unique_reward_b_choice_done",
+    "zh": [
+      "现代战列舰 · 防护",
+      "结构|装甲 +15%，船体强度 +10%",
+      "防空|防空攻击 +25%，可靠性 +7%",
+      "鱼雷防护|鱼雷伤害减免 +20%，敌方鱼雷暴击率 +15%"
+    ],
+    "en": [
+      "Modern battleships · armor",
+      "Structure|Armor +15%, HP +10%",
+      "Anti-air|Anti-air attack +25%, reliability +7%",
+      "Torpedo protection|Damage reduction +20%, enemy critical chance +15%"
+    ]
+  },
+  "35": {
+    "project": "sp_naval_modern_carrier",
+    "choice": "b",
+    "done": "sp_naval_modern_carrier_unique_reward_a_choice_done",
+    "zh": [
+      "现代航母 · 作战",
+      "预警|水面与潜艇探测 +20%",
+      "适应海况|航速 +10%，海况惩罚 −25%",
+      "驱逐轻舰|轻炮命中 +10%，攻击与穿甲 +15%"
+    ],
+    "en": [
+      "Modern carriers · combat",
+      "Early warning|Surface and sub detection +20%",
+      "Seakeeping|Speed +10%, weather penalty -25%",
+      "Light guns|Hit chance +10%, light attack and piercing +15%"
+    ]
+  },
+  "36": {
+    "project": "sp_naval_modern_carrier",
+    "choice": "b",
+    "done": "sp_naval_modern_carrier_unique_reward_b_choice_done",
+    "zh": [
+      "现代航母 · 防护",
+      "抗炮击|装甲 +15%，船体强度 +10%",
+      "防空|防空攻击 +25%，可靠性 +7%",
+      "防鱼雷|鱼雷伤害减免 +20%，敌方鱼雷暴击率 +15%"
+    ],
+    "en": [
+      "Modern carriers · defense",
+      "Shell protection|Armor +15%, HP +10%",
+      "Anti-air|Anti-air attack +25%, reliability +7%",
+      "Torpedo protection|Damage reduction +20%, enemy critical chance +15%"
+    ]
+  },
+  "37": {
+    "project": "sp_naval_nuclear_missile_submarine",
+    "choice": "",
+    "done": "sp_naval_nuclear_missile_submarine_unique_reward_a_choice_done",
+    "zh": [
+      "核导弹潜艇",
+      "低调行动|可见度 −5%，水面探测 +2%，造价 +5%",
+      "保持现状|无额外加成",
+      "强化船体|船体强度 +2%，海况惩罚 −20%，造价 +5%"
+    ],
+    "en": [
+      "Nuclear missile submarines",
+      "Stealth|Visibility -5%, surface detection +2%, cost +5%",
+      "No change|No additional bonus",
+      "Strength|HP +2%, weather penalty -20%, cost +5%"
+    ]
+  },
+  "38": {
+    "project": "sp_naval_nuclear_submarine",
+    "choice": "",
+    "done": "sp_naval_nuclear_submarine_unique_reward_a_choice_done",
+    "zh": [
+      "核潜艇",
+      "削减成本|造价与航程 −10%，可靠性 −5%，可见度 +10%",
+      "保持现状|无额外加成",
+      "追求质量|船体强度与造价 +10%，可靠性 +5%，可见度 −5%"
+    ],
+    "en": [
+      "Nuclear submarines",
+      "Cost cutting|Cost and range -10%, reliability -5%, visibility +10%",
+      "No change|No additional bonus",
+      "Quality|HP and cost +10%, reliability +5%, visibility -5%"
+    ]
+  },
+  "39": {
+    "project": "sp_naval_rocket_launching_submarine",
+    "choice": "b",
+    "done": "sp_naval_rocket_launching_submarine_unique_reward_a_choice_done",
+    "zh": [
+      "导弹潜艇",
+      "航程|航程 +10%，可见度 +5%，造价 +7%",
+      "可靠性|可靠性 +3%",
+      "隐匿性|可见度与航程 −5%，造价 +10%"
+    ],
+    "en": [
+      "Missile submarines",
+      "Range|Range +10%, visibility +5%, cost +7%",
+      "Reliability|Reliability +3%",
+      "Stealth|Visibility and range -5%, cost +10%"
+    ]
+  },
+  "40": {
+    "project": "sp_naval_submarine_carrier",
+    "choice": "c",
+    "done": "sp_naval_submarine_carrier_unique_reward_a_choice_done",
+    "zh": [
+      "潜水母舰",
+      "延长航程|航程 +10%，可见度 +5%",
+      "加固结构|船体强度 +5%，海况惩罚 −10%",
+      "低可见度|可见度 −10%"
+    ],
+    "en": [
+      "Submarine carriers",
+      "Extended range|Range +10%, visibility +5%",
+      "Reinforce hull|HP +5%, weather penalty -10%",
+      "Stealth|Visibility -10%"
+    ]
+  },
+  "41": {
+    "project": "sp_naval_super_heavy_battleship",
+    "choice": "a",
+    "done": "sp_naval_super_heavy_battleship_unique_reward_a_choice_done",
+    "zh": [
+      "超级战列舰 · 火力",
+      "重炮|重炮命中与攻击 +15%，穿甲 +10%",
+      "机动|航速 +10%，水面探测 +15%，可见度 −5%",
+      "轻炮|轻炮命中、攻击与穿甲 +10%"
+    ],
+    "en": [
+      "Super-heavy battleships · guns",
+      "Heavy guns|Hit chance and attack +15%, piercing +10%",
+      "Maneuver|Speed +10%, surface detection +15%, visibility -5%",
+      "Light guns|Hit chance, attack and piercing +10%"
+    ]
+  },
+  "42": {
+    "project": "sp_naval_super_heavy_battleship",
+    "choice": "a",
+    "done": "sp_naval_super_heavy_battleship_unique_reward_b_choice_done",
+    "zh": [
+      "超级战列舰 · 防护",
+      "加固船体|装甲与船体强度 +10%",
+      "防空火炮|防空攻击 +25%，可靠性 +5%",
+      "反鱼雷|鱼雷伤害减免 +15%，敌方鱼雷暴击率 +15%"
+    ],
+    "en": [
+      "Super-heavy ships · protection",
+      "Hull|Armor and HP +10%",
+      "Anti-air|Anti-air attack +25%, reliability +5%",
+      "Torpedo protection|Damage reduction +15%, enemy critical chance +15%"
+    ]
+  },
+  "43": {
+    "project": "sp_naval_support_ships",
+    "choice": "b",
+    "done": "sp_naval_support_ships_unique_reward_a_choice_done",
+    "zh": [
+      "支援船 · 支援",
+      "少量支援|支援值 +25%，最大支援效果 −10%",
+      "寻找平衡|支援值 +5%",
+      "大量支援|最大支援效果 +25%，支援值 −15%"
+    ],
+    "en": [
+      "Support ships · support",
+      "Coverage|Support +25%, maximum effect -10%",
+      "Balance|Support +5%",
+      "Concentrate|Maximum effect +25%, support -15%"
+    ]
+  },
+  "44": {
+    "project": "sp_naval_support_ships",
+    "choice": "b",
+    "done": "sp_naval_support_ships_unique_reward_b_choice_done",
+    "zh": [
+      "支援船 · 维修",
+      "广泛覆盖|维修值 +25%，最大维修效果 −10%",
+      "寻找平衡|维修值 +5%",
+      "集中使用|最大维修效果 +25%，维修值 −15%"
+    ],
+    "en": [
+      "Support ships · repairs",
+      "Coverage|Repair +25%, maximum effect -10%",
+      "Balance|Repair +5%",
+      "Concentrate|Maximum effect +25%, repair -15%"
+    ]
+  },
+  "45": {
+    "project": "sp_naval_underway_replenishment",
+    "choice": "",
+    "done": "sp_naval_underway_replenishment_unique_reward_a_choice_done",
+    "zh": [
+      "海上航行补给",
+      "更长的航程|补给航程 +20%，运输船用量 +10%",
+      "寻找平衡|不授予额外科技，保留原数值",
+      "减少运输船消耗|补给航程 −10%，运输船用量 −20%"
+    ],
+    "en": [
+      "Underway replenishment",
+      "Increase range|Supply range +20%, convoy use +10%",
+      "Balance|Keep current values. No extra technology.",
+      "Fewer convoys|Supply range -10%, convoy use -20%"
+    ]
+  },
+  "64": {
+    "project": "sp_naval_nuclear_torpedo",
+    "choice": "",
+    "done": "sp_naval_nuclear_torpedo_unique_reward_a_choice_done",
+    "zh": [
+      "核鱼雷",
+      "强化弹头|鱼雷命中 +2%，攻击 +10%，可靠性 −10%",
+      "安全储存|可靠性 +10%，造价 +10%"
+    ],
+    "en": [
+      "Nuclear torpedoes",
+      "Warhead|Hit chance +2%, torpedo attack +10%, reliability -10%",
+      "Safe storage|Reliability and cost +10%"
+    ]
+  },
+  "65": {
+    "project": "sp_naval_aip_engine",
+    "choice": "c",
+    "done": "sp_naval_aip_engine_unique_reward_a_choice_done",
+    "zh": [
+      "AIP 发动机",
+      "低噪音|可见度 −5%，油耗 +10%",
+      "高航速|航速与油耗 +10%",
+      "低油耗|油耗 −5%"
+    ],
+    "en": [
+      "AIP engines",
+      "Reduce noise|Visibility -5%, fuel use +10%",
+      "Speed|Speed and fuel use +10%",
+      "Economy|Fuel use -5%"
+    ]
+  },
+  "66": {
+    "project": "sp_naval_anechoic_tiles",
+    "choice": "c",
+    "done": "sp_naval_anechoic_tiles_unique_reward_a_choice_done",
+    "zh": [
+      "消声瓦",
+      "攻击性巡逻|水面探测 +10%，造价 +5%",
+      "降低噪声|可见度 −5%，造价 +10%",
+      "降低成本|造价 −5%"
+    ],
+    "en": [
+      "Anechoic tiles",
+      "Aggressive patrols|Surface detection +10%, cost +5%",
+      "Reduce noise|Visibility -5%, cost +10%",
+      "Cost cutting|Cost -5%"
+    ]
+  },
+  "67": {
+    "project": "sp_naval_proximity_fuze",
+    "choice": "a",
+    "done": "sp_naval_proximity_fuzes_unique_reward_a_choice_done",
+    "zh": [
+      "近炸引信",
+      "调整供应|防空装备造价 −5%",
+      "维持供应|对空攻击 +15%，造价 +5%"
+    ],
+    "en": [
+      "Proximity fuzes",
+      "Change supply|Anti-air equipment cost -5%",
+      "Keep supply|Air attack +15%, cost +5%"
+    ]
+  },
+  "46": {
+    "project": "sp_nuclear_reactor",
+    "choice": "",
+    "done": "sp_nuclear_isotope_separation_choice_reward_choice_done",
+    "zh": [
+      "同位素分离",
+      "气体扩散法|不额外获得离心科技，无额外惩罚",
+      "离心分离法|核生产 +50%，两项核武项目 +5%，消费品系数 +10% 一年"
+    ],
+    "en": [
+      "Isotope separation",
+      "Gas diffusion|No centrifuge technology or added penalty",
+      "Centrifuges|Nuclear output +50%, two projects +5%, consumer goods factor +10% for 365 days"
+    ]
+  },
+  "47": {
+    "project": "sp_nuclear_reactor",
+    "choice": "",
+    "done": "sp_nuclear_reactor_tested_reward_choice_done",
+    "zh": [
+      "反应堆测试成果",
+      "保密|不公开测试结果，无额外奖励",
+      "公开成果|政治点 +100，执政党支持率 +10%，惠及其他国家"
+    ],
+    "en": [
+      "Reactor test results",
+      "Keep secret|No public announcement or extra reward",
+      "Publish|+100 political power, +10% popularity, global benefits"
+    ]
+  },
+  "70": {
+    "project": "sp_nuclear_reactor",
+    "choice": "",
+    "done": "sp_nuclear_design_choice_reward_choice_done",
+    "zh": [
+      "反应堆设计",
+      "石墨慢化|保留标准路线，不额外补建重水堆",
+      "重水慢化|解锁重水堆，首都满足建设条件时补建一座"
+    ],
+    "en": [
+      "Reactor design",
+      "Graphite|Keep standard design. No heavy-water reactor.",
+      "Heavy water|Unlock technology. Build in the capital only if eligible."
+    ]
+  },
+  "68": {
+    "project": "sp_rockets_flying_bomb",
+    "choice": "",
+    "done": "sp_rocket_design_choice_reward_choice_done",
+    "zh": [
+      "飞行炸弹",
+      "保持平衡|无额外加成",
+      "射程|速度 +5%，航程 +10%，轰炸 −5%",
+      "载荷|轰炸 +15%，航程 −5%"
+    ],
+    "en": [
+      "Flying bombs",
+      "Balance|No additional bonus",
+      "Range|Speed +5%, range +10%, bombing -5%",
+      "Payload|Bombing +15%, range -5%"
+    ]
+  },
+  "69": {
+    "project": "sp_rockets_ballistic_missile",
+    "choice": "a",
+    "done": "sp_rocket_guidance_system_choice_reward_choice_done",
+    "zh": [
+      "弹道导弹制导",
+      "机械系统|造价 −10%",
+      "无线电制导|轰炸 +5%，造价 +10%"
+    ],
+    "en": [
+      "Ballistic missile guidance",
+      "Mechanical|Cost -10%",
+      "Radio|Bombing +5%, cost +10%"
+    ]
+  }
+}

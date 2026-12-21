@@ -25,8 +25,16 @@ v2.6 也是已知历史例外：官方附件 SHA-256 `484030065363ab1366604d17e2
 
 ```powershell
 python tools/validate_mod.py
-python -m unittest tools.test_validate_mod
-python tools/generate_universal_mio_effect.py --check
+python -m unittest discover -s tools -p "test_*.py"
+python tools/generate_panel.py --check
+python tools/generate_projects.py --check
+python tools/generate_selftest_effects.py --check
+python tools/generate_universal_mio_effect.py --check --no-vanilla
+
+# 有游戏本体的维护机还要对照本机脚本。$game 指向 HOI4 安装目录。
+python tools/generate_universal_mio_effect.py --check --vanilla $game
+python tools/generate_year_tech_effects.py --check --vanilla $game
+python tools/generate_projects.py --check --vanilla $game
 ```
 
 静态检查会验证文件、编码、描述文件、本地化键对应关系和脚本结构，并逐块检查以下项目红线：
@@ -36,8 +44,10 @@ python tools/generate_universal_mio_effect.py --check
 - PRC 分支同时包含 `tag = PRC` 和 `original_tag = PRC`；
 - `any_owned_state` / `every_owned_state` 均限制为 `is_controlled_by = ROOT`；
 - scripted effect 不得重名。
+- 面板控件与脚本绑定、跳转、确认事件默认取消和双方校验必须齐备。
+- `on_daily` 已按国家触发，不可再嵌套遍历各国。
 
-第二条命令是检查器自身的回归测试，第三条命令确认共享 MIO 生成器与已提交产物一致；两者分别拦截结构规则回归和生成产物漂移。静态检查不能替代实机测试。推送到 GitHub 后，CI（`.github/workflows/validate.yml`）会再次运行三项检查、实际生成发布包，并连续构建两次确认 ZIP 哈希一致。 CI 的 MIO 检查在 runner 无 HOI4 原版目录时使用 --check --no-vanilla 与提交清单。
+自动测试包括检查器反例、面板与兼容入口、项目依赖、奖励、打包与工坊暂存。CI 使用锁定清单核对生成结果，并构建两次比较 ZIP 哈希。离线检查不能证明本体没有更新，维护机应额外运行上方带本体的三条命令。静态检查不能代替实机验证。
 
 ## CWTools 本地语义检查
 
@@ -61,7 +71,12 @@ powershell -ExecutionPolicy Bypass -File .\tools\run_cwtools.ps1 -VanillaPath 'D
 
 `tools/cwtools_ignore_hashes.txt` 只保留一个精确诊断哈希：规则包把 1.19.2 原版已使用的 `ingame_set_template_counter` 判为未知字段。不得按错误码或文件通配抑制；规则或游戏版本更新后应先用 `-RefreshVanillaCache` 重跑并重新审计。当前不接入旧 `cwtools-action` 或提交原版缓存：其浮动 Docker/CLI/rules 与旧 HOI4 缓存不满足可复现和原版版权边界。
 
-已知生成债：`generate_special_project_choice_events.py` 全量重跑会按原版清单重写映射，丢失后来手工补入的事件 70 映射，并回退事件 43/44 的既有 tooltip 修复；在该生成器完成专项修复前，不得把其全量输出直接覆盖当前产物。仅运行 `finish_choice_events.py` 已验证为幂等，会保留并重建事件 70 与自检本地化。
+## 修改面板和特殊科研
+
+- `tools/ocs/panel.py` 编译视图、点击、目标检查和双语文本。`core.py`、`tech.py`、`forces.py`、`construction.py`、`government.py` 与 `project_ui.py` 提供各栏定义。兼容入口集中于 `legacy.py`。优先修改定义，再重建运行文件。
+- `tools/ocs/projects.json` 记录项目依赖与分组，`rewards.json` 记录选择、文字与默认值，`reward_payloads.txt` 记录奖励内容。`projects.py` 负责资格、计数、互斥与选择处理。`vanilla_projects.json` 固定对应原版定义的摘要。本体检查报差异时先比较修改项和游戏效果，不要直接滚动摘要来消除报错。
+- 运行 `python tools/generate_special_project_choice_events.py` 一起重建面板、项目和自检。旧命令 `finish_choice_events.py` 仍可用。此前 43、44、70 的手改问题已由统一数据源、生成一致性和互斥测试覆盖。旧事件只作跳转，不允许在事件中直接二次发奖。
+- `tools/build_release.py` 同步检查生成结果。工坊暂存和本地包共用 MOD 目录列表，包含 `interface/`。检查部署时用临时用户目录及 `-ExpectedSHA256`。备份位于该用户目录的 `OCS-local-backups`。默认保留已有模组启用列表，只有显式选择 `-EnableOnlyThisMod` 才会改写。发布仍按下文执行。
 
 ## 实机回归
 

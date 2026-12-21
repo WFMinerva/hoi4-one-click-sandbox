@@ -23,6 +23,7 @@ ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 MOD_ITEMS = (
     "common",
     "events",
+    "interface",
     "localisation",
     "descriptor.mod",
     "thumbnail.png",
@@ -209,13 +210,17 @@ def verify_archive(zip_path: Path) -> int:
 
 
 def main() -> int:
-    validation = subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "validate_mod.py")],
-        cwd=ROOT,
-        check=False,
-    )
-    if validation.returncode:
-        return validation.returncode
+    for tool, args in [
+        ("validate_mod", []),
+        ("generate_panel", ["--check"]),
+        ("generate_projects", ["--check"]),
+        ("generate_selftest_effects", ["--check"]),
+    ]:
+        validation = subprocess.run(
+            [sys.executable, "-B", str(ROOT / "tools" / f"{tool}.py"), *args], cwd=ROOT, check=False,
+        )
+        if validation.returncode:
+            return validation.returncode
 
     DIST.mkdir(exist_ok=True)
     version = mod_version()

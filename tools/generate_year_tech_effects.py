@@ -185,6 +185,7 @@ def build(vanilla_root: Path) -> str:
         lines.append("")
         lines.append("PRC_OCS_research_year_%s_effect = {" % name)
         lines.append("\tset_technology = {")
+        lines.append("\t\tpopup = no")
         for key in keys_in:
             lines.append("\t\t%s = 1" % key)
         lines.append("\t}")

@@ -16,7 +16,12 @@ jobs:
       - name: 静态检查
         run: python tools/validate_mod.py
       - name: 检查器回归测试
-        run: python -m unittest tools.test_validate_mod
+        run: python -m unittest discover -s tools -p "test_*.py"
+      - name: 面板、特研与自检生成结果
+        run: |
+          python tools/generate_panel.py --check
+          python tools/generate_projects.py --check
+          python tools/generate_selftest_effects.py --check
       - name: MIO 生成器一致性
         run: python tools/generate_universal_mio_effect.py --check --no-vanilla
       - name: 构建发布包

@@ -15,7 +15,21 @@ from tools import hoi4_paths
 from tools import publish_github_release
 from tools import publish_workshop
 from tools import validate_mod as validator
+from tools.ocs import projects
+from tools.ocs.legacy import MOVED, NATIVE
 
+
+def generated(name="panel", folder="scripted_effects") -> str:
+    suffix = "_effects" if folder == "scripted_effects" else ""
+    return validator.read_utf8(validator.ROOT / "common" / folder / f"PRC_OCS_{name}{suffix}.txt")
+
+
+def section(text, key) -> str:
+    """Extract one generated top-level block, including single-line triggers."""
+    match = re.search(r"(?ms)^PRC_OCS_" + re.escape(key) + r" = \{.*?(?=\nPRC_OCS_|\Z)", text)
+    if not match:
+        raise AssertionError(f"Missing generated block {key}")
+    return match[0]
 
 def parsed_repository() -> dict:
     return {
@@ -214,8 +228,6 @@ class ValidatorRegressionTests(unittest.TestCase):
                 "PRC_OCS_rocket_special_projects_completed",
             "PRC_OCS_create_intelligence_agency":
                 "PRC_OCS_intel_agency_created",
-            "PRC_OCS_unlock_all_agency_upgrades":
-                "PRC_OCS_intel_upgrades_done",
              "PRC_OCS_choose_air_special_project_bonuses":
                  "PRC_OCS_air_special_project_choices_done",
              "PRC_OCS_choose_land_special_project_bonuses":
@@ -229,103 +241,63 @@ class ValidatorRegressionTests(unittest.TestCase):
              "PRC_OCS_create_preset_designs":
                  "PRC_OCS_preset_designs_created",
          }
-        special_project_decisions = {
-            name: flag
-            for name, flag in one_time_flags.items()
-            if "_complete_" in name
-        }
-        for decision_name, decision in decisions.items():
-            self.assertIsInstance(decision, validator.Block)
-            visible = validator.direct_blocks(decision, "visible")[0]
-            self.assertEqual(validator.direct_scalars(visible, "is_ai"), ["no"])
-            self.assertEqual(validator.direct_scalars(visible, "has_dlc"), [])
-            self.assertEqual(
-                validator.direct_scalars(visible, "has_country_flag"), []
-            )
-            not_blocks = validator.direct_blocks(visible, "NOT")
-            if decision_name in one_time_flags:
-                self.assertEqual(len(not_blocks), 1)
-                self.assertEqual(
-                    validator.direct_scalars(
-                        not_blocks[0], "has_country_flag"
-                    ),
-                    [one_time_flags[decision_name]],
-                )
-            else:
-                self.assertEqual(not_blocks, [])
-            if decision_name in one_time_flags:
-                self.assertEqual(
-                    validator.direct_scalars(decision, "fire_only_once"), ["no"]
-                )
-        special_project_text = validator.read_utf8(
-            validator.ROOT
-            / "common"
-            / "scripted_effects"
-            / "PRC_OCS_special_project_effects.txt"
-        )
-        for decision_name, completion_flag in special_project_decisions.items():
-            decision = decisions[decision_name]
-            self.assertEqual(
-                validator.direct_scalars(decision, "days_re_enable"), []
-            )
-            self.assertIn(
-                f"set_country_flag = {completion_flag}", special_project_text
-            )
+        self.assertEqual(set(decisions), {"PRC_OCS_" + k for k in {*MOVED, *NATIVE}})
+        self.assertEqual(len(MOVED), 53)
+        self.assertEqual(len(NATIVE), 3)
+        self.assertEqual(validator.direct_scalars(category_definition, "scripted_gui"), ["PRC_OCS_panel"])
+        self.assertEqual(validator.direct_scalars(category_definition, "visible_when_empty"), ["yes"])
+        for key, decision in decisions.items():
+            name = key.removeprefix("PRC_OCS_")
+            for guard in ("visible", "available"):
+                gate = validator.direct_blocks(decision, guard)[0]
+                self.assertEqual(validator.direct_scalars(gate, "is_ai"), ["no"])
+                if name in MOVED:
+                    self.assertEqual(validator.direct_scalars(gate, "always"), ["no"])
+                    self.assertFalse(validator.direct_blocks(decision, "complete_effect")[0].assignments)
+                    self.assertFalse(validator.direct_blocks(decision, "modifier"))
+                else:
+                    self.assertEqual(len(validator.direct_blocks(gate, "check_variable")), 1)
+                    self.assertEqual(len(validator.direct_blocks(decision, "modifier")), 1)
+            self.assertEqual(validator.direct_scalars(
+                validator.direct_blocks(decision, "ai_will_do")[0], "factor"), ["0"])
+        all_effects = "\n".join(validator.read_utf8(p) for p in
+                                (validator.ROOT / "common/scripted_effects").glob("*.txt"))
+        for name, flag in one_time_flags.items():
+            self.assertIn(name, decisions)
+            self.assertIn(f"set_country_flag = {flag}", all_effects)
+            self.assertFalse(validator.direct_scalars(decisions[name], "days_re_enable"))
+        live = generated("panel_triggers", "scripted_triggers")
+        for name in ("can_raise", "can_convert", "can_evolve"):
+            self.assertIn("has_country_flag = PRC_OCS_initialized", section(live, name))
+        self.assertIn('has_template = "主力纯步师"', section(live, "can_raise"))
+        self.assertIn('has_template = "卫戍部队"', section(live, "can_convert"))
+        for target in ("queue_coastal_dockyards", "queue_civilian_industry"):
+            body = section(generated("construction"), target + "_effect")
+            for required in ("every_owned_state", "is_controlled_by = ROOT", "include_constructions = yes"):
+                self.assertIn(required, body)
+        for pid in projects.PROJECTS:
+            self.assertIn('has_dlc = "Gotterdammerung"', section(generated(
+                "projects", "scripted_triggers"), "allowed_" + pid))
 
-        for decision_name in (
-            "PRC_OCS_resupply",
-            "PRC_OCS_reorganize_army",
-            "PRC_OCS_raise_24_infantry_divisions",
-            "PRC_OCS_evolve_special_project_forces",
-        ):
-            available = validator.direct_blocks(
-                decisions[decision_name], "available"
-            )[0]
-            self.assertIn(
-                "PRC_OCS_initialized",
-                validator.direct_scalars(available, "has_country_flag"),
-            )
-
-        for decision_name in (
-            "PRC_OCS_complete_air_special_projects",
-            "PRC_OCS_complete_land_special_projects",
-            "PRC_OCS_complete_naval_special_projects",
-            "PRC_OCS_complete_nuclear_special_projects",
-            "PRC_OCS_complete_rocket_special_projects",
-        ):
-            available = validator.direct_blocks(
-                decisions[decision_name], "available"
-            )[0]
-            self.assertEqual(
-                validator.direct_scalars(available, "has_dlc"),
-                ["Gotterdammerung"],
-            )
-
-        construction_tooltips = {
-            "PRC_OCS_queue_coastal_dockyards":
-                "PRC_OCS_queue_coastal_dockyards_available_tt",
-            "PRC_OCS_queue_civilian_industry":
-                "PRC_OCS_queue_civilian_industry_available_tt",
-        }
-        for decision_name, tooltip_key in construction_tooltips.items():
-            available = validator.direct_blocks(
-                decisions[decision_name], "available"
-            )[0]
-            self.assertEqual(
-                validator.direct_blocks(available, "any_owned_state"), []
-            )
-            tooltip = validator.direct_blocks(
-                available, "custom_trigger_tooltip"
-            )
-            self.assertEqual(len(tooltip), 1)
-            self.assertEqual(
-                validator.direct_scalars(tooltip[0], "tooltip"),
-                [tooltip_key],
-            )
-            self.assertEqual(
-                len(validator.direct_blocks(tooltip[0], "any_owned_state")),
-                1,
-            )
+    def test_airborne_hq_distinguishes_the_localized_infantry_hq(self):
+        gate = generated("panel_triggers", "scripted_triggers")
+        complete = section(gate, "templates_exist")
+        self.assertIn("PRC_OCS_airborne_hq_exists = yes", complete)
+        self.assertNotIn('has_template = "集团军总部"', complete)
+        tree, errors = validator.parse_script(section(gate, "airborne_hq_exists"))
+        self.assertFalse(errors)
+        exists, = validator.direct_blocks(tree, "PRC_OCS_airborne_hq_exists")
+        match, = validator.direct_blocks(exists, "OR")
+        old, = validator.direct_blocks(match, "AND")
+        self.assertEqual(validator.direct_scalars(match, "has_template"), ["空降集团军总部"])
+        self.assertEqual(validator.direct_scalars(old, "has_template"), ["集团军总部"])
+        self.assertEqual(validator.direct_scalars(old, "has_template_containing_unit"),
+                         ["hq_paratrooper"])
+        for branch in ("create_templates", "create_generic_templates"):
+            templates = section(generated("template"), branch + "_effect")
+            self.assertEqual(templates.count("NOT = { PRC_OCS_airborne_hq_exists = yes }"), 1)
+            self.assertEqual(templates.count('name = "空降集团军总部"'), 1)
+            self.assertEqual(templates.count("hq_paratrooper ="), 4)
 
     def test_basic_armor_template_contract(self) -> None:
         scripts = parsed_repository()
@@ -347,7 +319,8 @@ class ValidatorRegressionTests(unittest.TestCase):
             self.assertIsInstance(effect, validator.Block)
             armor = next(
                 template
-                for template in validator.direct_blocks(effect, "division_template")
+                for node, _ in validator.walk_blocks(effect)
+                for template in validator.direct_blocks(node, "division_template")
                 if validator.direct_scalars(template, "name") == ["装甲师"]
             )
             regiments = validator.direct_blocks(armor, "regiments")[0]
@@ -419,7 +392,8 @@ class ValidatorRegressionTests(unittest.TestCase):
             self.assertIsInstance(effect, validator.Block)
             main_infantry_tank = next(
                 template
-                for template in validator.direct_blocks(effect, "division_template")
+                for node, _ in validator.walk_blocks(effect)
+                for template in validator.direct_blocks(node, "division_template")
                 if validator.direct_scalars(template, "name") == ["主力步坦师"]
             )
             regiments = validator.direct_blocks(
@@ -473,7 +447,7 @@ class ValidatorRegressionTests(unittest.TestCase):
             "CZE": 17,
             "ITA": 18,
             "USA": 17,
-            "PRC": 7,
+            "PRC": 10,
         }
         expected_trait_counts = {
             "GER": 312,
@@ -484,7 +458,7 @@ class ValidatorRegressionTests(unittest.TestCase):
             "CZE": 176,
             "ITA": 197,
             "USA": 192,
-            "PRC": 81,
+            "PRC": 117,
         }
         observed_companies = set()
         completed_trait_count = 0
@@ -522,8 +496,8 @@ class ValidatorRegressionTests(unittest.TestCase):
                 ),
                 [traits[-1]],
             )
-        self.assertEqual(len(observed_companies), 444)
-        self.assertEqual(completed_trait_count, 4870)
+        self.assertEqual(len(observed_companies), 470)
+        self.assertEqual(completed_trait_count, 5180)
         for prefix, expected in expected_company_counts.items():
             self.assertEqual(company_counts_by_prefix.get(prefix), expected)
         for prefix, expected in expected_trait_counts.items():
@@ -548,12 +522,13 @@ class ValidatorRegressionTests(unittest.TestCase):
             for assignment in main_root.assignments
             if assignment.key == "PRC_OCS_initialize_effect"
         )
-        self.assertEqual(
-            validator.direct_scalars(
-                initialize, "PRC_OCS_configure_shared_mios_effect"
-            ),
-            ["yes"],
-        )
+        routes = validator.direct_blocks(main_root, "PRC_OCS_apply_routes_effect")[0]
+        for node, name in ((initialize, "PRC_OCS_apply_routes_effect"),
+                           (routes, "PRC_OCS_configure_shared_mios_effect")):
+            self.assertEqual([v for b, _ in validator.walk_blocks(node)
+                              for v in validator.direct_scalars(b, name)], ["yes"])
+            self.assertEqual([v for b, _ in validator.walk_blocks(node)
+                              for v in validator.direct_scalars(b, "is_ai")], ["no"])
 
         mio_root = scripts[
             validator.ROOT
@@ -765,14 +740,15 @@ class ValidatorRegressionTests(unittest.TestCase):
         # S1-a stockpile button: v2.9-test6 (F1) requires the preset designs
         # first (player feedback 2026-08-23 A2), but stays independent of the
         # initialized flag.
-        stockpile = block_text(decision_text, "PRC_OCS_add_stockpile = {")
+        stockpile = section(generated("panel_triggers", "scripted_triggers"), "can_stock")
         self.assertIn("has_country_flag = PRC_OCS_preset_designs_created", stockpile)
+        self.assertIn("PRC_OCS_templates_exist = yes", stockpile)
         self.assertNotIn("PRC_OCS_initialized", stockpile)
-        # F1: stability/war-support button adds 500 of each.
-        stability = block_text(decision_text, "PRC_OCS_max_stability = {")
+        stability = section(generated(), "click_ocs_confirm_effect")
         self.assertIn("add_stability = 5", stability)
         self.assertIn("add_war_support = 5", stability)
-        self.assertNotIn("has_country_flag", stability)
+        self.assertIn("add_stability = -0.10", stability)
+        self.assertIn("add_war_support = -0.10", stability)
 
         # S1 split: initialize no longer creates designs/templates/stockpile.
         effect_text = validator.read_utf8(
@@ -795,9 +771,11 @@ class ValidatorRegressionTests(unittest.TestCase):
             "PRC_OCS_research_all_effect",
             "PRC_OCS_configure_doctrines_effect",
             "PRC_OCS_configure_spirits_effect",
-            "PRC_OCS_configure_shared_mios_effect",
+            "PRC_OCS_apply_routes_effect",
         ):
             self.assertIn(present, initialize)
+        self.assertIn("PRC_OCS_configure_shared_mios_effect", block_text(
+            effect_text, "PRC_OCS_apply_routes_effect = {"))
 
         # D12: submarine manufacturers take the stealth side. v2.9-test6
         # (D10): improved_torpedo_detonators and simplified_pressure_hull_design
@@ -928,24 +906,12 @@ class ValidatorRegressionTests(unittest.TestCase):
         ):
             self.assertIn(key, boost)
 
-        # F2: ideology pick-one menu (event 86; set_ideology switch dropped —
-        # not a vanilla effect; add_popularity values must stay <= 1.0).
-        ideology = block_text(decision_text, "PRC_OCS_max_ideology_support = {")
-        self.assertIn("country_event = { id = PRC_OCS.86 }", ideology)
-        self.assertNotIn("add_popularity", ideology)
-        self.assertNotIn("PRC_OCS.76", ideology)
-
-        # F3: law menus referenced from decisions.
-        for decision, event_id in (
-            ("PRC_OCS_set_economy_law", "PRC_OCS.72"),
-            ("PRC_OCS_set_trade_law", "PRC_OCS.73"),
-            ("PRC_OCS_set_conscription_law", "PRC_OCS.74"),
-        ):
-            block = block_text(decision_text, f"{decision} = {{")
-            self.assertIn(
-                f"country_event = {{ id = {event_id} }}", block
-            )
-
+        # Laws and party switches now share the in-panel confirmation router.
+        self.assertNotIn("country_event", decision_text)
+        panel = generated()
+        for menu_id in (102, 110, 111, 112):
+            self.assertIn(f"PRC_OCS_view_{menu_id}_effect = yes", panel)
+        self.assertNotIn("set_ideology", panel)
         # Construction effects: arms factories + major structures.
         effect_text = validator.read_utf8(
             validator.ROOT
@@ -956,9 +922,11 @@ class ValidatorRegressionTests(unittest.TestCase):
         arms = block_text(
             effect_text, "PRC_OCS_queue_arms_factories_effect = {"
         )
-        self.assertIn("add_building_construction = { type = arms_factory level = 1 }", arms)
-        self.assertIn("has_state_flag = PRC_OCS_refinery_target_complete", arms)
-        self.assertIn("country_event = { id = PRC_OCS.71 }", arms)
+        self.assertIn("add_building_construction = { type = arms_factory level = 1 instant_build = no }", arms)
+        self.assertIn("synthetic_refinery > 2", arms)
+        self.assertIn("fuel_silo > 2", arms)
+        self.assertIn("include_constructions = yes", arms)
+        self.assertNotIn("country_event", arms)
         major = block_text(
             effect_text, "PRC_OCS_queue_major_structures_effect = {"
         )
@@ -968,7 +936,7 @@ class ValidatorRegressionTests(unittest.TestCase):
             "type = naval_supply_hub",
             "type = nuclear_reactor",
             "type = commercial_nuclear_reactor",
-            "country_event = { id = PRC_OCS.75 }",
+            "building = naval_base",
         ):
             self.assertIn(present, major)
         fortresses = block_text(
@@ -976,7 +944,8 @@ class ValidatorRegressionTests(unittest.TestCase):
         )
         self.assertIn("type = bunker", fortresses)
         self.assertIn("level = 10", fortresses)
-        self.assertIn("has_state_flag = PRC_OCS_fortresses_queued", fortresses)
+        self.assertIn("any_province_building_level", fortresses)
+        self.assertIn("is_demilitarized_zone = no", fortresses)
 
         # v2.9-test6 (D11): the power-grid chain moved out of transport/bases
         # into the dedicated queue_power_grids effect; the transport effect
@@ -986,24 +955,22 @@ class ValidatorRegressionTests(unittest.TestCase):
         )
         self.assertNotIn("energy_infrastructure", transport)
         self.assertNotIn("industrial_infrastructure", transport)
-        prc_branch = block_text(transport, "\tif = {\n\t\tlimit = {\n\t\t\tOR = {\n\t\t\t\ttag = PRC")
-        self.assertIn("PRC_OCS_build_target_supply_nodes_effect", prc_branch)
+        self.assertIn("OR = { tag = PRC original_tag = PRC }", transport)
+        self.assertIn("PRC_OCS_build_target_supply_nodes_effect", transport)
         grids = block_text(effect_text, "PRC_OCS_queue_power_grids_effect = {")
         # v2.9-test7 (F1): high-capacity grid (大容量电网) everywhere; the
         # two vanilla grids are mutually exclusive (infrastructure_keystone).
         self.assertIn("type = industrial_infrastructure", grids)
         self.assertNotIn("type = energy_infrastructure", grids)
-        # States already holding either grid are flagged without building
-        # (keystone slot occupied -> free_building_slots reads 0), else the
-        # decision would stay available on them forever.
+        # Live levels including orders determine both eligibility and retries.
         self.assertIn("energy_infrastructure > 0", grids)
         self.assertIn("industrial_infrastructure > 0", grids)
-        self.assertIn("has_state_flag = PRC_OCS_power_grid_queued", grids)
+        self.assertIn("include_constructions = yes", grids)
         grid_decision = block_text(decision_text, "PRC_OCS_queue_power_grids = {")
         self.assertIn("is_ai = no", grid_decision)
         self.assertIn("ai_will_do = { factor = 0 }", grid_decision)
 
-        # Events 71-76 defined; law menus offer ideas; ideology menu switches.
+        # Keep save IDs. Active commands belong exclusively to the GUI.
         events_text = validator.read_utf8(
             validator.ROOT / "events" / "PRC_OCS_events.txt"
         )
@@ -1014,56 +981,16 @@ class ValidatorRegressionTests(unittest.TestCase):
             "add_ideas = free_trade",
             "add_ideas = extensive_conscription",
         ):
-            self.assertIn(present, events_text)
-        # set_ideology is not a vanilla effect; it must never come back.
+            self.assertIn(present, panel)
+            self.assertNotIn(present, events_text)
         self.assertNotIn("set_ideology", events_text)
-        # v2.9-test6 (D5): F2 event 86 (page 1) offers democratic max/switch
-        # and fascism max; 87 (page 2) fascism switch, communism max/switch;
-        # 79 (page 3) non-aligned max/switch. Every pick is split into a
-        # support option and a ruling-party switch option.
-        event86 = block_text(events_text, "country_event = {\n\tid = PRC_OCS.86")
-        for present in (
-            "add_popularity = { ideology = democratic popularity = 1.0 }",
-            "add_popularity = { ideology = fascism popularity = 1.0 }",
-            "set_politics = { ruling_party = democratic }",
-            "country_event = { id = PRC_OCS.87 }",
-        ):
-            self.assertIn(present, event86)
-        event87 = block_text(events_text, "country_event = {\n\tid = PRC_OCS.87")
-        for present in (
-            "add_popularity = { ideology = communism popularity = 1.0 }",
-            "set_politics = { ruling_party = fascism }",
-            "set_politics = { ruling_party = communism }",
-            "country_event = { id = PRC_OCS.79 }",
-        ):
-            self.assertIn(present, event87)
-        event79 = block_text(events_text, "country_event = {\n\tid = PRC_OCS.79")
-        for present in (
-            "add_popularity = { ideology = neutrality popularity = 1.0 }",
-            "set_politics = { ruling_party = neutrality }",
-            "country_event = { id = PRC_OCS.86 }",
-        ):
-            self.assertIn(present, event79)
-
-        # Regression guard: the v2.6 air/naval prototype-choice menus must
-        # keep their original event ids (a renumbering bug once retargeted
-        # them to the batch-3 completion notices).
-        self.assertIn(
-            "country_event = { id = PRC_OCS.14 }",
-            block_text(
-                decision_text, "PRC_OCS_choose_air_special_project_bonuses = {"
-            ),
-        )
-        self.assertIn(
-            "country_event = { id = PRC_OCS.18 }",
-            block_text(
-                decision_text, "PRC_OCS_choose_naval_special_project_bonuses = {"
-            ),
-        )
-
-        # Loc-reference consistency: each batch-3 event references its own
-        # 71-76 series keys, and the four menu events use .desc (the .d key
-        # is taken by option d). Titles/descs must resolve in both yml files.
+        self.assertNotIn("add_popularity", events_text)
+        self.assertNotIn("set_politics", events_text)
+        for suffix, eid in (("", 14), ("_naval", 18)):
+            old = validator.read_utf8(validator.ROOT / "events" / f"PRC_OCS_choice_events{suffix}.txt")
+            self.assertIn(f"id = PRC_OCS.{eid}", old)
+            self.assertIn("PRC_OCS_view_4_effect = yes", old)
+        # Legacy localization identifiers remain stable.
         for language in ("english", "simp_chinese"):
             loc = validator.read_utf8(
                 validator.ROOT
@@ -1126,7 +1053,7 @@ class ValidatorRegressionTests(unittest.TestCase):
         lot = block_text(decision_text, "PRC_OCS_set_build_lot = {")
         self.assertIn("is_ai = no", lot)
         self.assertIn("ai_will_do = { factor = 0 }", lot)
-        self.assertIn("country_event = { id = PRC_OCS.77 }", lot)
+        self.assertNotIn("country_event", lot)
         effect_text = validator.read_utf8(
             validator.ROOT
             / "common"
@@ -1144,7 +1071,10 @@ class ValidatorRegressionTests(unittest.TestCase):
             validator.ROOT / "events" / "PRC_OCS_events.txt"
         )
         self.assertIn("id = PRC_OCS.77", events_text)
-        self.assertIn("set_country_flag = PRC_OCS_build_lot_1", events_text)
+        self.assertIn("PRC_OCS_view_60_effect = yes", events_text)
+        for n in (1, 5):
+            self.assertIn(f"set_country_flag = PRC_OCS_build_lot_{n}", generated())
+            self.assertIn(f"clr_country_flag = PRC_OCS_build_lot_{n}", generated())
 
         # F8: slot-fitted PRC advisor roster (10 = political 3 + theorist 1
         # + chiefs 3 + high command 3; engine slots are hard-coded).
@@ -1183,10 +1113,49 @@ class ValidatorRegressionTests(unittest.TestCase):
                 f"PRC_OCS_research_year_{year} = {{", decision_text
             )
             self.assertIn(
-                f"PRC_OCS_research_year_{year}_effect = yes", decision_text
+                f"PRC_OCS_research_year_{year}_effect = yes", generated()
             )
         # spot-check a known 1936 tech and a known 1945+ tech are bucketed
         self.assertIn("basic_heavy_battery = 1", year_text)
+
+    def test_construction_explicit_timing(self) -> None:
+        """In 1.20.2.1 omission acts like yes even for a player GUI click."""
+        delayed = {
+            "queue_civilian_industry": 5, "queue_arms_factories": 5, "queue_coastal_dockyards": 5,
+            "queue_transport_and_bases": 3, "queue_power_grids": 1, "queue_national_defenses": 2,
+            "queue_fortresses": 1, "queue_strongholds": 1, "queue_major_structures": 3,
+        }
+        immediate = {
+            "build_target_supply_nodes": 23, "queue_petrochemical_program": 6,
+            "develop_occupied_territory": 4, "place_normal": 1, "place_heavy_water": 1,
+        }
+        counts = {}
+        for path, root in parsed_repository().items():
+            for block, context in validator.walk_blocks(root):
+                if not context or not context[-1].startswith("add_building_construction@"):
+                    continue
+                key = context[0].split("@")[0].removeprefix("PRC_OCS_").removesuffix("_effect")
+                counts[key] = counts.get(key, 0) + 1
+                with self.subTest(file=path.name, effect=context):
+                    self.assertEqual(validator.direct_scalars(block, "instant_build"),
+                                     ["yes" if key in immediate else "no"])
+        self.assertEqual(counts, {**delayed, **immediate})
+
+    def test_batched_technology_grants_suppress_individual_popups(self) -> None:
+        """Use the panel receipt even for focus-only techs without a display name."""
+        year_grants = []
+        for path, root in parsed_repository().items():
+            for block, context in validator.walk_blocks(root):
+                if not context or not context[-1].startswith("set_technology@"):
+                    continue
+                with self.subTest(file=path.name, effect=context):
+                    self.assertEqual(validator.direct_scalars(block, "popup"), ["no"])
+                if path.name == "PRC_OCS_year_tech_effects.txt":
+                    year_grants.append(context[0].split("@")[0])
+        self.assertCountEqual(
+            year_grants,
+            [f"PRC_OCS_research_year_{year}_effect" for year in range(1936, 1946)],
+        )
 
     def test_v29_batch5_contracts(self) -> None:
         """v2.9 批次 5：C8 科技补齐（≥369 键）、C1 自治度、C2 关系、
@@ -1246,6 +1215,12 @@ class ValidatorRegressionTests(unittest.TestCase):
         self.assertNotIn("overlord = {", autonomy)
         self.assertIn("is_subject_of = PREV", autonomy)
         self.assertIn("freedom_level = 0", autonomy)
+        self.assertNotIn("autonomy_collaboration_government", autonomy)
+        for required in ("end_wars = no", "end_civil_wars = no", "PRC_OCS_delta = 0.9",
+                         "PRC_OCS_ordinary_subject", "ROOT.PRC_OCS_subjects", "ROOT.PRC_OCS_overlords",
+                         "add_autonomy_ratio", "compare_autonomy_progress_ratio < 0.9",
+                         "subtract_from_temp_variable", "PRC_OCS_autonomy_count"):
+            self.assertIn(required, autonomy)
         relations = block_text(
             political_text, "PRC_OCS_improve_relations_effect = {"
         )
@@ -1269,7 +1244,9 @@ class ValidatorRegressionTests(unittest.TestCase):
         # v2.9-test6 (D2): occupied states only (controlled but not owned);
         # add_compliance elsewhere spams "does not have resistance".
         self.assertIn("NOT = { is_owned_by = ROOT }", compliance)
-        self.assertIn("add_compliance = 100", compliance)
+        self.assertIn("has_resistance = yes", compliance)
+        self.assertIn("set_compliance = 100", compliance)
+        self.assertIn("is_ai = no", compliance)
         self.assertIn("set_resistance = 0", compliance)
         rules = block_text(
             political_text, "PRC_OCS_unlock_special_rules_effect = {"
@@ -1308,7 +1285,9 @@ class ValidatorRegressionTests(unittest.TestCase):
             block = block_text(decision_text, f"{name} = {{")
             self.assertIn("is_ai = no", block)
             self.assertIn("ai_will_do = { factor = 0 }", block)
-        wargoals = block_text(decision_text, "PRC_OCS_create_wargoals = {")
+        wargoals = section(generated("political"), "wargoals_effect")
+        self.assertIn("PRC_OCS_wargoals_effect = yes", generated())
+        self.assertIn("has_wargoal_against", wargoals)
         self.assertNotIn("can_only_justify_war_on_threat_country", wargoals)
         self.assertIn("create_wargoal = {", wargoals)
         self.assertIn("type = annex_everything", wargoals)
@@ -1400,12 +1379,10 @@ class ValidatorRegressionTests(unittest.TestCase):
         self.assertIn("Autarky from Germany", en)
 
     def test_v29_test6_d5_ideology_contract(self) -> None:
-        """v2.9-test6 (D5): ideology menu splits max-out-support from
-        ruling-party switch (set_politics, official effect); three pages of
-        ≤4 options each; the 86.e orphan loc key is gone."""
-        events_text = validator.read_utf8(
-            validator.ROOT / "events" / "PRC_OCS_events.txt"
-        )
+        """Four governments have separate confirmed support and party actions."""
+        events_text = section(generated(), "click_ocs_confirm_effect")
+        self.assertEqual(events_text.count("set_politics ="), 4)
+        self.assertEqual(events_text.count("add_popularity ="), 4)
         for party in ("democratic", "fascism", "communism", "neutrality"):
             self.assertIn(f"set_politics = {{ ruling_party = {party} }}", events_text)
         for ideology in ("democratic", "fascism", "communism", "neutrality"):
@@ -1413,7 +1390,7 @@ class ValidatorRegressionTests(unittest.TestCase):
                 f"add_popularity = {{ ideology = {ideology} popularity = 1.0 }}",
                 events_text,
             )
-        self.assertIn("id = PRC_OCS.79", events_text)
+        self.assertIn("id = PRC_OCS.79", validator.read_utf8(validator.ROOT / "events/PRC_OCS_events.txt"))
         self.assertNotIn("set_ideology", events_text)
         for language, path in (
             ("en", validator.ROOT / "localisation" / "english" / "PRC_OCS_l_english.yml"),
@@ -1469,37 +1446,38 @@ class ValidatorRegressionTests(unittest.TestCase):
         self.assertLess(unlock_at, state_loop_at)
         self.assertIn('limit = { has_dlc = "Gotterdammerung" }', block)
         self.assertIn("popup = no", block[unlock_at:state_loop_at])
-        self.assertIn(
-            "free_building_slots = { building = commercial_nuclear_reactor size > 0 include_locked = no }",
-            block,
-        )
-        self.assertIn("PRC_OCS_major_structures_state_changed", block)
-        self.assertIn(
-            "limit = { has_state_flag = PRC_OCS_major_structures_state_changed }",
-            block,
-        )
+        preview = section(generated("panel_triggers", "scripted_triggers"), "state_queue_major_structures")
+        # Locked reactors return no free slots before the execution-time grant.
+        for before in (preview, block[:unlock_at]):
+            self.assertIn('has_dlc = "Gotterdammerung"', before)
+            self.assertIn("NOT = { has_tech = commercial_nuclear_reactor_tech }", before)
+            for factory in ("industrial_complex", "arms_factory"):
+                self.assertIn(f"building = {factory} size > 0 include_constructions = yes", before)
+        for reactor in ("commercial_nuclear_reactor", "nuclear_reactor"):
+            slots = f"building = {reactor} size > 0 include_constructions = yes"
+            self.assertIn(slots, preview)
+            self.assertIn(slots, block[:unlock_at])
+            self.assertIn(slots, block[unlock_at:])
+            self.assertIn(f"NOT = {{ {reactor} > 0 }}", block)
+        self.assertIn("NOT = { nuclear_reactor_heavy_water > 0 }", block)
+        self.assertIn("add_to_variable = { PRC_OCS_reactors = 1 }", block)
         special_text = validator.read_utf8(
             validator.ROOT
             / "common"
             / "scripted_effects"
             / "PRC_OCS_special_project_effects.txt"
         )
-        start = special_text.index(
-            "PRC_OCS_complete_nuclear_special_projects_effect = {"
+        triggers = validator.read_utf8(
+            validator.ROOT / "common" / "scripted_triggers" / "PRC_OCS_projects.txt"
         )
-        depth = 0
-        brace = special_text.index("{", start)
-        end = None
-        for index in range(brace, len(special_text)):
-            if special_text[index] == "{":
-                depth += 1
-            elif special_text[index] == "}":
-                depth -= 1
-                if depth == 0:
-                    end = index + 1
-                    break
-        reactor_grant = special_text[start:end]
-        self.assertIn("NOT = { commercial_nuclear_reactor > 0 }", reactor_grant)
+        for name in ("normal", "heavy_water"):
+            eligibility = triggers.split("PRC_OCS_can_place_" + name + " = {", 1)[1].split("\n}", 1)[0]
+            self.assertIn("is_controlled_by = ROOT", eligibility)
+            self.assertIn("is_owned_by = ROOT", eligibility)
+            self.assertIn("include_constructions = yes", eligibility)
+            for reactor in ("nuclear_reactor", "commercial_nuclear_reactor", "nuclear_reactor_heavy_water"):
+                self.assertIn("NOT = { " + reactor + " > 0 }", eligibility)
+            self.assertIn("PRC_OCS_can_place_" + name + " = yes", special_text)
 
     def test_v29_test6_d7_d8_tech_contract(self) -> None:
         """v2.9-test6 (D7/D8): hidden legacy technologies are excluded from
@@ -1562,8 +1540,11 @@ class ValidatorRegressionTests(unittest.TestCase):
             "fire_control_methods_3", "improved_heavy_armor_scheme",
         ):
             self.assertIn(f"{key} = 1", bucket("1936"), key)
-        self.assertIn("improved_fire_control_system = 1", bucket("1938"))
-        self.assertIn("advanced_fire_control_system = 1", bucket("1939"))
+        # Operation Postern 1.20.2.1 changed the fire control modules.
+        self.assertNotIn("improved_fire_control_system = 1", bucket("1938"))
+        self.assertIn("improved_fire_control_system = 1", bucket("1939"))
+        self.assertNotIn("advanced_fire_control_system = 1", bucket("1939"))
+        self.assertIn("advanced_fire_control_system = 1", bucket("1941"))
         # NSB-era current chassis keys must survive (not legacy).
         self.assertIn("gwtank_chassis = 1", research_text)
 
@@ -1589,10 +1570,10 @@ class ValidatorRegressionTests(unittest.TestCase):
             "ship_hull_submarine_4",
         )
         for tech in new_types:
-            # once in the PRC branch, once in the generic branch
-            self.assertEqual(
-                equipment_text.count(f"type = {tech}"), 2, tech
-            )
+            # PRC aircraft have a matching fallback for a missing design team.
+            prc, generic = equipment_text.split("PRC_OCS_create_generic_variants_effect = {")
+            self.assertEqual(prc.count(f"type = {tech}"), 2 if "airframe" in tech else 1, tech)
+            self.assertEqual(generic.count(f"type = {tech}"), 1, tech)
         # PRC branch uses the PRC aviation MIO as design team; generic does not.
         prc_aviation = "mio:PRC_peoples_aviation_company_of_china_organization"
         self.assertGreaterEqual(equipment_text.count(prc_aviation), 3)
@@ -1609,6 +1590,82 @@ class ValidatorRegressionTests(unittest.TestCase):
             )
         # Ships cannot be stockpiled (hulls are not equipment).
         self.assertNotIn("ship_hull_", stockpile_text)
+
+    def test_one_delivery_per_supported_equipment_type(self):
+        # A bare AT car or mechanized III request can select the same model
+        # as an explicit variant_name. Count the resolved type only once.
+        src, errors = validator.parse_script(generated("stockpile"))
+        self.assertFalse(errors)
+        for effect, expected in (("add_stockpile", 37), ("add_generic_stockpile", 38)):
+            branch, = validator.direct_blocks(src, "PRC_OCS_" + effect + "_effect")
+            regular = validator.direct_blocks(branch, "add_equipment_to_stockpile")
+            evolved, = validator.direct_blocks(branch, "if")
+            extra = validator.direct_blocks(evolved, "add_equipment_to_stockpile")
+            self.assertEqual((len(regular), len(extra)), (expected, 3))
+            seen = set()
+            for entry in regular + extra:
+                kind, = validator.direct_scalars(entry, "type")
+                self.assertNotIn(kind, seen)
+                seen.add(kind)
+                self.assertEqual(validator.direct_scalars(entry, "amount"), ["1000000"])
+                if kind in ("mechanized_equipment_3", "armored_car_at_equipment"):
+                    self.assertEqual(len(validator.direct_scalars(entry, "variant_name")), 1)
+            self.assertTrue({"mechanized_equipment_3", "armored_car_at_equipment"} <= seen)
+
+    def test_first_design_unlocks_only_the_required_platforms(self):
+        """The stand-alone button must also work in a fresh 1936 campaign."""
+        prepare = section(generated("equipment"), "prepare_platforms_effect")
+        ready = section(generated("panel_triggers", "scripted_triggers"), "platforms_ready")
+        preset = section(generated("research"), "research_all_effect")
+        allowed = set("""
+            advanced_light_tank_chassis advanced_medium_tank_chassis advanced_heavy_tank_chassis
+            amphibious_tank_chassis amphibious_drive main_battle_tank_chassis
+            advanced_small_airframe advanced_medium_airframe advanced_large_airframe
+            advanced_ship_hull_light advanced_ship_hull_cruiser advanced_ship_hull_heavy
+            advanced_ship_hull_carrier advanced_ship_hull_submarine
+        """.split())
+        self.assertCountEqual(re.findall(r"(?m)^\s*(\w+) = 1$", prepare), allowed)
+        self.assertCountEqual(re.findall(r"has_tech = (\w+)", ready), allowed)
+        self.assertTrue(allowed <= set(re.findall(r"(?m)^\s*(\w+) = 1$", preset)))
+        self.assertNotIn("set_country_flag", prepare)
+        actions = validator.read_utf8(validator.ROOT / "common/scripted_effects/PRC_OCS_effects.txt")
+        designs = section(actions, "designs_effect")
+        before = designs.index("PRC_OCS_prepare_platforms_effect = yes")
+        after = designs.index("PRC_OCS_platforms_ready = yes")
+        self.assertLess(before, after)
+        for branch in ("create_variants", "create_generic_variants"):
+            self.assertLess(after, designs.index(f"PRC_OCS_{branch}_effect = yes"))
+        self.assertNotRegex(designs, r"research_all|stockpile|initialize_effect")
+
+    def test_prc_design_fallback_keeps_variant_and_stock_names(self):
+        """Civil-war PRC tags and owners without the required DLC lack the two MIOs."""
+        root, errors = validator.parse_script(generated("equipment"))
+        self.assertFalse(errors)
+        prc, = validator.direct_blocks(root, "PRC_OCS_create_variants_effect")
+        guards = validator.direct_blocks(prc, "if")
+        fallback = validator.direct_blocks(prc, "else")
+        self.assertEqual((len(guards), len(fallback)), (2, 2))
+        stock = section(generated("stockpile"), "add_stockpile_effect")
+        for index, (team, expected) in enumerate([
+            ("PRC_first_automative_works_organization", 2),
+            ("PRC_peoples_aviation_company_of_china_organization", 9),
+        ]):
+            limit, = validator.direct_blocks(guards[index], "limit")
+            self.assertEqual(validator.direct_scalars(limit, "has_dlc"), ["Arms Against Tyranny"])
+            self.assertEqual(validator.direct_scalars(limit, "has_military_industrial_organization"), [team])
+            def variants(block):
+                return validator.direct_blocks(block, "create_equipment_variant")
+            equipped, plain = variants(guards[index]), variants(fallback[index])
+            self.assertEqual((len(equipped), len(plain)), (expected, expected))
+            def signature(block):
+                return [(a.key, signature(a.value) if isinstance(a.value, validator.Block) else a.value)
+                        for a in block.assignments if a.key != "design_team"]
+            for original, alternate in zip(equipped, plain):
+                self.assertEqual(validator.direct_scalars(original, "design_team"), ["mio:" + team])
+                self.assertFalse(validator.direct_scalars(alternate, "design_team"))
+                self.assertEqual(signature(original), signature(alternate))
+                name, = validator.direct_scalars(original, "name")
+                self.assertIn(f'variant_name = "{name}"', stock)
 
     def test_v28_shared_mio_dlc_guards_contract(self) -> None:
         """v2.8 #7: 生成器按原版 allowed 生成机构守卫；PRC 引用双覆盖；FROM 豁免。"""
@@ -1645,10 +1702,20 @@ class ValidatorRegressionTests(unittest.TestCase):
             self.assertEqual(len(company), 1)
             limits[company[0]] = limit
             guards[company[0]] = scalars(limit, "has_dlc")
-        self.assertEqual(len(limits), 444)
+        self.assertEqual(len(limits), 470)
         self.assertEqual(
-            sum(1 for dlcs in guards.values() if dlcs), 354
+            sum(1 for dlcs in guards.values() if dlcs), 380
         )
+        # 1.20.2.1: allow nonstandard names but never revive a commented token.
+        self.assertNotIn("ROM_malaxa_organization", limits)
+        for org in ("CHI_shanghai_arsenal", "ROM_malaxa_organization_ba",
+                    "ROM_malaxa_organization_2", "ROM_astra_works_organization",
+                    "AFG_khyber_pass_rifling_org", "SIA_army_ordnance_department_organzation",
+                    "PRC_shenyang_aircraft_corporation_organization_non_bba",
+                    "PRC_harbin_aircraft_industry_group_organization_non_gtd",
+                    "PRC_first_automative_works_organization_non_lar",
+                    "CHI_beining_railway_tangshan_manufacturing_plant_organization"):
+            self.assertIn(org, limits)
         # 点验：TfV 门禁机构守卫保真
         self.assertEqual(
             guards["NZL_nz_railways_2_organization"], ["Together for Victory"]
@@ -1718,17 +1785,15 @@ class ValidatorRegressionTests(unittest.TestCase):
         self.assertIsInstance(decision, validator.Block)
         available = validator.direct_blocks(decision, "available")[0]
         self.assertEqual(validator.direct_scalars(available, "is_ai"), ["no"])
-        self.assertEqual(
-            validator.direct_scalars(available, "has_country_flag"),
-            ["PRC_OCS_initialized"],
-        )
-        ai_will_do = validator.direct_blocks(decision, "ai_will_do")[0]
-        self.assertEqual(validator.direct_scalars(ai_will_do, "factor"), ["0"])
-        effect = validator.direct_blocks(decision, "complete_effect")[0]
-        self.assertEqual(
-            validator.direct_scalars(effect, "PRC_OCS_maximize_mios_effect"),
-            ["yes"],
-        )
+        self.assertEqual(validator.direct_scalars(available, "always"), ["no"])
+        self.assertFalse(validator.direct_blocks(decision, "complete_effect")[0].assignments)
+        confirm = section(generated(), "click_ocs_confirm_effect")
+        before, after = confirm.split("PRC_OCS_maximize_mios_effect = yes")
+        limit = before.rsplit("limit = {", 1)[1]
+        for requirement in ('has_dlc = "Arms Against Tyranny"', "has_country_flag = PRC_OCS_initialized",
+                            "has_country_flag = PRC_OCS_preview", "NOT = { has_country_flag = PRC_OCS_mio_cd }"):
+            self.assertIn(requirement, limit)
+        self.assertIn("flag = PRC_OCS_mio_cd value = 1 days = 2", after.split("else_if", 1)[0])
 
     def test_v28_mio_trait_strength_contract(self) -> None:
         """v2.8 F7: trait_strength sums absolute equipment+production bonus
@@ -1771,7 +1836,11 @@ class ValidatorRegressionTests(unittest.TestCase):
         )
         self.assertIsInstance(decision, validator.Block)
         visible = validator.direct_blocks(decision, "visible")[0]
-        available = validator.direct_blocks(decision, "available")[0]
+        triggers = scripts[validator.ROOT / "common/scripted_triggers/PRC_OCS_panel_triggers.txt"]
+        available = validator.direct_blocks(triggers, "PRC_OCS_can_evolve")[0]
+        self.assertIn("PRC_OCS_can_evolve = yes", section(generated(), "click_ocs_confirm_effect"))
+        self.assertEqual(set(validator.direct_scalars(available, "has_dlc")),
+                         {"No Step Back", "Thunder at Our Gates", "Gotterdammerung"})
         for block in (visible, available):
             nested_blocks = [
                 nested for nested, _ in validator.walk_blocks(block)
@@ -2027,7 +2096,8 @@ class ValidatorRegressionTests(unittest.TestCase):
             if assignment.key == "PRC_OCS_create_evolved_templates_effect"
         )
         self.assertIsInstance(evolved_templates, validator.Block)
-        templates = validator.direct_blocks(evolved_templates, "division_template")
+        templates = [t for b, _ in validator.walk_blocks(evolved_templates)
+                     for t in validator.direct_blocks(b, "division_template")]
         headquarters = next(
             template
             for template in templates
@@ -2120,9 +2190,8 @@ class ValidatorRegressionTests(unittest.TestCase):
             if assignment.key == "PRC_OCS_create_generic_evolved_templates_effect"
         )
         self.assertIsInstance(generic_evolved_templates, validator.Block)
-        generic_templates = validator.direct_blocks(
-            generic_evolved_templates, "division_template"
-        )
+        generic_templates = [t for b, _ in validator.walk_blocks(generic_evolved_templates)
+                             for t in validator.direct_blocks(b, "division_template")]
         self.assertEqual(
             {
                 validator.direct_scalars(template, "name")[0]
@@ -2262,24 +2331,22 @@ class ValidatorRegressionTests(unittest.TestCase):
                 self.assertEqual(item["menu"], 52)
 
     def test_v28_nuclear_design_choice_contract(self) -> None:
-        """v2.8 B6: nuclear menu gains the graphite/heavy-water design choice
-        (event 70); the heavy-water option flags + grants the heavy-water
-        reactor technology and builds one in the capital."""
-        events_text = validator.read_utf8(
-            validator.ROOT / "events" / "PRC_OCS_choice_events_more.txt"
-        )
-        self.assertIn("id = PRC_OCS.70", events_text)
-        self.assertIn("nuclear_reactor_heavy_water_flag", events_text)
-        self.assertIn("nuclear_reactor_heavy_water = 1", events_text)
-        self.assertIn("type = nuclear_reactor_heavy_water", events_text)
-        self.assertIn("country_event = { id = PRC_OCS.70 }", events_text)
-        decisions_text = validator.read_utf8(
-            validator.ROOT / "common" / "decisions" / "PRC_OCS_decisions.txt"
-        )
-        self.assertIn(
-            "PRC_OCS_sp_nuclear_design_choice_reward_choice_done",
-            decisions_text,
-        )
+        """Claim 70B separately grants tech, then a guarded optional building."""
+        events = validator.read_utf8(validator.ROOT / "events/PRC_OCS_choice_events_more.txt")
+        self.assertIn("id = PRC_OCS.70", events)
+        self.assertNotIn("set_technology", events)
+        reward = section(generated("reward"), "award_70b_effect")
+        self.assertIn("nuclear_reactor_heavy_water_flag", reward)
+        self.assertIn("nuclear_reactor_heavy_water = 1", reward)
+        self.assertIn("PRC_OCS_sp_nuclear_design_choice_reward_choice_done", reward)
+        self.assertIn("PRC_OCS_place_heavy_water_effect = yes", reward)
+        place = section(generated("special_project"), "place_heavy_water_effect")
+        self.assertIn("PRC_OCS_can_place_heavy_water = yes", place)
+        self.assertIn("type = nuclear_reactor_heavy_water", place)
+        check = section(generated("projects", "scripted_triggers"), "can_place_heavy_water")
+        for requirement in ("capital_scope", "is_controlled_by = ROOT", "is_owned_by = ROOT",
+                            "include_constructions = yes", "commercial_nuclear_reactor", "nuclear_reactor"):
+            self.assertIn(requirement, check)
 
     def test_v28_land_generic_bonuses_contract(self) -> None:
         """v2.8 #6: the land special-project completion grants the 9 positive
@@ -2327,74 +2394,46 @@ class ValidatorRegressionTests(unittest.TestCase):
             effects_text.index("PRC_OCS_complete_naval_special_projects_effect")
         )
         self.assertEqual(len(starts), len(expected) + 1)
-        for index, (name, fragments) in enumerate(expected.items()):
+        for name, fragments in expected.items():
+            index = starts.index(effects_text.index("name = " + name))
             block = effects_text[starts[index]:starts[index + 1]]
             for frag in fragments:
                 self.assertIn(frag, block, f"{name} missing {frag}")
 
     def test_v28_choice_group_tooltips_contract(self) -> None:
-        """Every v2.8 group option carries a bilingual custom_effect_tooltip and
-        each add_equipment_bonus name is unique."""
-        events_path = validator.ROOT / "events" / "PRC_OCS_choice_events_more.txt"
-        events_text = events_path.read_text(encoding="utf-8")
-        en_text = validator.read_utf8(
-            validator.ROOT / "localisation" / "english" / "PRC_OCS_l_english.yml"
-        )
-        zh_text = validator.read_utf8(
-            validator.ROOT
-            / "localisation"
-            / "simp_chinese"
-            / "PRC_OCS_l_simp_chinese.yml"
-        )
-        import re
-
-        missing = []
-        for eid in range(54, 70):
-            block_start = events_text.index(f"\n id = PRC_OCS.{eid}\n")
-            next_id = min(
-                (
-                    events_text.index(f"\n id = PRC_OCS.{candidate}\n")
-                    for candidate in range(eid + 1, 70)
-                    if f"\n id = PRC_OCS.{candidate}\n" in events_text
-                ),
-                default=len(events_text),
-            )
-            block = events_text[block_start:next_id]
-            letters = re.findall(r"name = PRC_OCS\.%d\.([a-z])" % eid, block)
-            self.assertTrue(letters)
-            for letter in letters:
-                tt_key = f"PRC_OCS.{eid}.{letter}_tt"
-                if f"custom_effect_tooltip = {tt_key}" not in block:
-                    missing.append(f"{tt_key} (event injection)")
-                    continue
-                if f" {tt_key}:0 " not in en_text:
-                    missing.append(f"{tt_key} (en localisation)")
-                if f" {tt_key}:0 " not in zh_text:
-                    missing.append(f"{tt_key} (zh localisation)")
-        self.assertEqual(missing, [])
-
-        # Every reworked add_equipment_bonus name must be unique.
-        bonus_names = re.findall(r"name = (PRC_OCS_\w+_bonus)", events_text)
-        self.assertGreater(len(bonus_names), 0)
-        self.assertEqual(len(set(bonus_names)), len(bonus_names))
+        """The named bonuses keep bilingual labels and unique option ownership."""
+        text = generated("reward")
+        owners = {}
+        for lang in ("simp_chinese", "english"):
+            labels = validator.read_utf8(validator.ROOT / "localisation" / lang / f"PRC_OCS_l_{lang}.yml")
+            for eid in range(54, 70):
+                for letter in projects.letters(eid):
+                    option = f"{eid}{letter}"
+                    body = section(text, f"award_{option}_effect")
+                    # The same name can appear twice in exclusive NSB branches.
+                    for name in re.findall(r"name = (PRC_OCS_\w+_bonus)", body):
+                        self.assertEqual(owners.setdefault(name, option), option)
+                        self.assertIn(f" {name}:0 ", labels)
+        self.assertGreater(len(owners), 20)
 
     def test_v28_cruiser_submarine_mtg_contract(self) -> None:
         """v2.8 N1: event 19 grants the cruiser-submarines technology to unlock
         the extra fuel-tank module under Man the Guns, keeps the range bonus
         without it, and grants the torpedo bonus unconditionally for option b
         (the light-battery module has no grantable technology)."""
-        naval_text = validator.read_utf8(
-            validator.ROOT / "events" / "PRC_OCS_choice_events_naval.txt"
-        )
+        naval_text = section(generated("reward"), "award_19a_effect")
         self.assertNotIn("enable_equipment_modules", naval_text)
-        self.assertIn("set_technology = { cruiser_submarines = 1 }", naval_text)
+        self.assertIn("cruiser_submarines = 1", naval_text)
         self.assertIn('has_dlc = "Man the Guns"', naval_text)
         self.assertIn("sp_cruiser_submarine_eq_bonus_range", naval_text)
-        self.assertIn("sp_cruiser_submarine_eq_bonus_raiding", naval_text)
+        attack = section(generated("reward"), "award_19b_effect")
+        self.assertIn("sp_cruiser_submarine_eq_bonus_raiding", attack)
+        self.assertIn("ship_hull_cruiser_submarine = {", attack)
+        self.assertIn("cruiser_submarine = {", attack)
+        self.assertEqual(attack.count("torpedo_attack = 0.1"), 2)
 
     def test_v28_rocket_decision_contract(self) -> None:
-        """v2.8 rocket choose-your-bonus decision: player-only, AI guard, gated
-        on rocket completion, fires menu 52."""
+        """Rocket choices require their own actually completed and recorded project."""
         scripts = parsed_repository()
         decision_root = scripts[
             validator.ROOT / "common" / "decisions" / "PRC_OCS_decisions.txt"
@@ -2408,33 +2447,19 @@ class ValidatorRegressionTests(unittest.TestCase):
         self.assertIsInstance(decision, validator.Block)
         available = validator.direct_blocks(decision, "available")[0]
         self.assertEqual(validator.direct_scalars(available, "is_ai"), ["no"])
-        self.assertEqual(
-            validator.direct_scalars(available, "has_country_flag"),
-            ["PRC_OCS_rocket_special_projects_completed"],
-        )
-        or_block = validator.direct_blocks(available, "OR")[0]
-        self.assertEqual(
-            set(
-                value
-                for nested in validator.direct_blocks(or_block, "NOT")
-                for value in validator.direct_scalars(nested, "has_country_flag")
-            ),
-            {
-                "PRC_OCS_sp_rocket_design_choice_reward_choice_done",
-                "PRC_OCS_sp_rocket_guidance_system_choice_reward_choice_done",
-            },
-        )
-        ai_will_do = validator.direct_blocks(decision, "ai_will_do")[0]
-        self.assertEqual(validator.direct_scalars(ai_will_do, "factor"), ["0"])
-        effect = validator.direct_blocks(decision, "complete_effect")[0]
-        event_block = validator.direct_blocks(effect, "country_event")[0]
-        self.assertEqual(
-            validator.direct_scalars(event_block, "id"), ["PRC_OCS.52"]
-        )
+        self.assertEqual(validator.direct_scalars(available, "always"), ["no"])
+        self.assertFalse(validator.direct_blocks(decision, "complete_effect")[0].assignments)
+        triggers = generated("projects", "scripted_triggers")
+        for eid, pid in [(68, "sp_rockets_flying_bomb"), (69, "sp_rockets_ballistic_missile")]:
+            access = section(triggers, f"open_{eid}")
+            self.assertIn(f"is_special_project_completed = sp:{pid}", access)
+            self.assertIn(f"has_country_flag = PRC_OCS_from_{pid}", access)
+            self.assertIn(f"NOT = {{ PRC_OCS_taken_{eid} = yes }}", access)
+            self.assertIn("has_country_flag = PRC_OCS_" + projects.REWARDS[eid]["done"],
+                          section(triggers, f"taken_{eid}"))
 
     def test_v26_dispatch_menu_z_contract(self) -> None:
-        """Menu z triggers require every reward flag of the specialization."""
-        events_path = validator.ROOT / "events" / "PRC_OCS_choice_events_more.txt"
+        """Every applicable group (including the six manual groups) gates completion."""
         mapping = json.loads(
             (
                 validator.ROOT
@@ -2450,36 +2475,20 @@ class ValidatorRegressionTests(unittest.TestCase):
                 / "v2.8_特殊科研组事件映射.json"
             ).read_text(encoding="utf-8")
         )
-        text = events_path.read_text(encoding="utf-8")
-        menu_done_flags = {
-            48: "PRC_OCS_land_special_project_choices_done",
-            49: "PRC_OCS_nuclear_special_project_choices_done",
-            50: "PRC_OCS_air_special_project_choices_done",
-            51: "PRC_OCS_naval_special_project_choices_done",
-            52: "PRC_OCS_rocket_special_project_choices_done",
-        }
-        by_menu: dict[int, list[dict]] = {}
         for item in mapping:
-            by_menu.setdefault(item["menu"], []).append(item)
-        for menu_id in (48, 49, 50, 51, 52):
-            block_start = text.index(f"\n id = PRC_OCS.{menu_id}\n")
-            next_id = min(
-                (
-                    text.index(f"\n id = PRC_OCS.{candidate}\n")
-                    for candidate in range(menu_id + 1, 53)
-                    if f"\n id = PRC_OCS.{candidate}\n" in text
-                ),
-                default=len(text),
-            )
-            block = text[block_start:next_id]
-            z_option = block.split(" name = PRC_OCS.%d.z" % menu_id, 1)[1]
-            z_trigger = z_option.split("  hidden_effect = {", 1)[0]
-            for item in by_menu[menu_id]:
-                self.assertIn(f"has_country_flag = {item['flag']}", z_trigger)
-            z_effect = z_option.split("  hidden_effect = {", 1)[1]
-            self.assertIn(
-                f"set_country_flag = {menu_done_flags[menu_id]}", z_effect
-            )
+            reward = projects.REWARDS[int(item["eid"])]
+            self.assertEqual(item["flag"], "PRC_OCS_" + reward["done"])
+            self.assertEqual(item["project"], reward["project"])
+        text = section(generated("special_project"), "sp_totals_effect")
+        for group in ("air", "land", "naval", "nuclear", "rocket"):
+            done = f"set_country_flag = PRC_OCS_{group}_special_project_choices_done"
+            self.assertEqual(text.count(done), 1)
+            gate = text.split(done)[0].rsplit("limit = {", 1)[1]
+            self.assertIn(f"PRC_OCS_done_{group} = PRC_OCS_total_{group}", gate)
+            expected = {k for k in projects.REWARDS if projects.group_of(k) == group}
+            self.assertEqual({int(eid) for eid in re.findall(r"PRC_OCS_taken_(\d+) = yes", gate)}, expected)
+            for eid in expected:
+                self.assertIn("PRC_OCS_allowed_" + projects.REWARDS[eid]["project"], gate)
 
     def test_v27_skull_divisions_contract(self) -> None:
         """v2.7 one-click skull divisions: single player-only decision applying
@@ -2510,27 +2519,15 @@ class ValidatorRegressionTests(unittest.TestCase):
         self.assertEqual(
             validator.direct_scalars(available, "has_country_flag"), []
         )
-        effect_block = validator.direct_blocks(decision, "complete_effect")[0]
-        self.assertEqual(
-            validator.direct_scalars(effect_block, "custom_effect_tooltip"),
-            ["PRC_OCS_skull_divisions_idea"],
-        )
-        hidden = validator.direct_blocks(effect_block, "hidden_effect")[0]
-        timed = validator.direct_blocks(hidden, "add_timed_idea")
-        self.assertEqual(len(timed), 1)
-        self.assertEqual(
-            validator.direct_scalars(timed[0], "idea"),
-            ["PRC_OCS_skull_divisions"],
-        )
-        self.assertEqual(
-            validator.direct_scalars(timed[0], "days"), ["7"]
-        )
-        self.assertIn(
-            "country_event = { id = PRC_OCS.53 }",
-            validator.read_utf8(
-                validator.ROOT / "common" / "decisions" / "PRC_OCS_decisions.txt"
-            ),
-        )
+        self.assertEqual(validator.direct_scalars(available, "always"), ["no"])
+        self.assertFalse(validator.direct_blocks(decision, "complete_effect")[0].assignments)
+        panel = generated()
+        reward = "add_timed_idea = { idea = PRC_OCS_skull_divisions days = 7 }"
+        self.assertEqual(panel.count(reward), 1)
+        row = section(panel, "click_ocs_row_5_effect")
+        self.assertIn(reward, row)
+        self.assertIn("NOT = { has_idea = PRC_OCS_skull_divisions }", row.split(reward)[0].rsplit("limit = {", 1)[1])
+        self.assertNotIn("country_event = { id = PRC_OCS.53 }", panel)
         self.assertNotIn("set_training_level", validator.read_utf8(
             validator.ROOT / "common" / "scripted_effects" / "PRC_OCS_military_effects.txt"
         ))
@@ -2593,26 +2590,9 @@ class ValidatorRegressionTests(unittest.TestCase):
             self.assertNotIn(stale, localisation)
 
     def test_v27_choice_tooltips_contract(self) -> None:
-        """Every grouped option of the choose-your-bonus events carries an
-        effect tooltip: concrete bilingual custom_effect_tooltip keys for the
-        standard groups, and the vanilla tech_effect| rendering for the naval
-        support/repair/underway-replenishment picks (v2.8 feedback B2 replaced
-        the placeholder texts of events 43-45 with the vanilla tech-effect
-        form used by the vanilla reward options)."""
-        events_path = validator.ROOT / "events" / "PRC_OCS_choice_events_more.txt"
-        events_text = events_path.read_text(encoding="utf-8")
-        en_text = validator.read_utf8(
-            validator.ROOT / "localisation" / "english" / "PRC_OCS_l_english.yml"
-        )
-        zh_text = validator.read_utf8(
-            validator.ROOT
-            / "localisation"
-            / "simp_chinese"
-            / "PRC_OCS_l_simp_chinese.yml"
-        )
-        missing = []
-        # tech_effect| rendering for the naval reward picks (events 43-45);
-        # option 45.b has no technology and keeps its bilingual _tt key.
+        """Every choice has a bilingual summary and a matching actual grant."""
+        payloads = generated("reward")
+        # 45B is the neutral option. 45C deliberately maps to vanilla pick_b.
         naval_picks = {
             43: {
                 "a": "sp_naval_support_ships_pick_a",
@@ -2629,34 +2609,23 @@ class ValidatorRegressionTests(unittest.TestCase):
                 "c": "sp_naval_underway_replenishment_pick_b",
             },
         }
-        # Group events 22-47 only; dispatch-menu options are navigation, not effects.
-        import re
-
-        for eid in range(22, 48):
-            block_start = events_text.index(f"\n id = PRC_OCS.{eid}\n")
-            next_id = events_text.index(f"\n id = PRC_OCS.{eid + 1}\n")
-            block = events_text[block_start:next_id]
-            # Option names are PRC_OCS.{eid}.{letter}; derive letters from each option block.
-            letters = re.findall(r"name = PRC_OCS\.%d\.([a-z])" % eid, block)
-            self.assertTrue(letters)
-            for letter in letters:
-                if eid in naval_picks and letter in naval_picks[eid]:
-                    tech_ref = (
-                        "custom_effect_tooltip = tech_effect|"
-                        + naval_picks[eid][letter]
-                    )
-                    if tech_ref not in block:
-                        missing.append(f"PRC_OCS.{eid}.{letter} ({tech_ref})")
-                    continue
-                tt_key = f"PRC_OCS.{eid}.{letter}_tt"
-                if f"custom_effect_tooltip = {tt_key}" not in block:
-                    missing.append(f"{tt_key} (event injection)")
-                    continue
-                if f" {tt_key}:0 " not in en_text:
-                    missing.append(f"{tt_key} (en localisation)")
-                if f" {tt_key}:0 " not in zh_text:
-                    missing.append(f"{tt_key} (zh localisation)")
-        self.assertEqual(missing, [])
+        for eid, item in projects.REWARDS.items():
+            for i, letter in enumerate(projects.letters(eid), 1):
+                option = section(payloads, f"award_{eid}{letter}_effect")
+                self.assertIn(f"PRC_OCS_picked_{eid}_{letter}", option)
+                self.assertIn(f"PRC_OCS_may_{eid}{letter} = yes", option)
+                for lang in ("zh", "en"):
+                    self.assertTrue(all(item[lang][i].split("|")))
+                if eid in naval_picks:
+                    choices = re.findall(r"(sp_naval_\w+_pick_[abc]) = 1", option)
+                    expected = naval_picks[eid].get(letter)
+                    self.assertEqual(choices, [expected] if expected else [])
+        for lang in ("simp_chinese", "english"):
+            text = validator.read_utf8(validator.ROOT / "localisation" / lang /
+                                       f"PRC_OCS_panel_l_{lang}.yml")
+            for name in ("pick_preview", "read_receipt"):
+                full = re.findall(rf" PRC_OCS_ui_{name}_\d+:0 .+", text)
+                self.assertGreaterEqual(len(full), 132)
 
     def test_v28_agency_training_centers_contract(self) -> None:
         """v2.8 feedback B1: the unlock-all-agency-upgrades decision must also
@@ -2807,9 +2776,8 @@ class ValidatorRegressionTests(unittest.TestCase):
         )
         self.assertEqual(
             publish_workshop.mod_title(),
-            # test-phase descriptor title; flip back to the release title
-            # (e.g. "… v3.0") when the version line is finalized.
-            "开局一键爽玩 / One-Click Sandbox Start v2.9-test7",
+            # HOI4 uses this exact name when matching mods in a save.
+            "开局一键爽玩 / One-Click Sandbox Start",
         )
         description = publish_workshop.description_file("2.9").read_text(
             encoding="utf-8-sig"
@@ -2856,9 +2824,15 @@ class ValidatorRegressionTests(unittest.TestCase):
         text = (validator.ROOT / "common" / "scripted_effects" / "PRC_OCS_selftest_effects.txt") \
             .read_text(encoding="utf-8")
         self.assertIn("PRC_OCS_selftest_run_suite = {", text)
-        # 8 固定用例 + 43 选择组用例（26＋17，由两份映射 JSON 派生，不写死）
+        # 8 个固定用例和全部 49 组，含早期 6 组手写事件。
         cases = sorted(set(re.findall(r"\bOCS_TEST\s+(?:PASS|FAIL)\s+([A-Za-z0-9_.\-]+)", text)))
-        self.assertEqual(len(cases), 51)
+        self.assertEqual(len(cases), 57)
+        self.assertNotIn("PRC_OCS_configure_shared_mios_effect = yes", text)
+        self.assertIn("has_mio_number_of_completed_traits > 0", text)
+        for eid in projects.REWARDS:
+            self.assertIn(f"choice_group_{eid}", cases)
+            for letter in projects.letters(eid):
+                self.assertIn(f"PRC_OCS_picked_{eid}_{letter}", text)
         for name in ("init_flag", "skull_idea", "mio_exists", "mio_size_max",
                      "mio_shared_chain", "jet_polarity", "n1_cruiser_submarine",
                      "b6_heavy_water"):

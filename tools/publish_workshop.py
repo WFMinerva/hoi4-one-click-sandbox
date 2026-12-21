@@ -12,20 +12,11 @@ import sys
 import tempfile
 
 try:
-    from .build_release import normalize_release_tree
+    from .build_release import MOD_ITEMS, normalize_release_tree
 except ImportError:  # Direct execution: python tools/publish_workshop.py
-    from build_release import normalize_release_tree
+    from build_release import MOD_ITEMS, normalize_release_tree
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-MOD_ITEMS = (
-    "common",
-    "events",
-    "localisation",
-    "descriptor.mod",
-    "thumbnail.png",
-    "LICENSE",
-    "NOTICE.md",
-)
 WORKSHOP_ID = "3767025052"
 APPID = "394360"
 CONTENT_FOLDER_NAME = "OCS_one_click_sandbox_start_v2_0"

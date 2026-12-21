@@ -1,0 +1,2744 @@
+# Source for tools/generate_projects.py. Choice flags and eligibility are compiled separately.
+reward_15a = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_tech_bonus = {
+			name = sp_air_light_air_tech_bonus
+			bonus = 0.5
+			uses = 1
+			category = light_air
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_fighter
+			bonus = {
+				jet_tac_bomber_equipment = {
+					air_ground_attack = -0.05
+					air_range = -0.05
+					build_cost_ic = 0.05
+				}
+			}
+		}
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_fighter
+			bonus = {
+				jet_fighter_equipment = {
+					maximum_speed = 0.05
+					air_agility = 0.05
+					build_cost_ic = -0.05
+				}
+			}
+		}
+	}
+}
+
+reward_15b = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_tech_bonus = {
+			name = sp_air_air_equipment_tech_bonus
+			bonus = 0.25
+			uses = 2
+			category = air_equipment
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_compromise
+			bonus = {
+				jet_tac_bomber_equipment = {
+					reliability = 0.03
+				}
+			}
+		}
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_compromise
+			bonus = {
+				jet_fighter_equipment = {
+					reliability = 0.03
+				}
+			}
+		}
+	}
+}
+
+reward_15c = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_tech_bonus = {
+			name = sp_air_medium_air_tech_bonus
+			bonus = 0.5
+			uses = 1
+			category = medium_air
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_bomber
+			bonus = {
+				jet_tac_bomber_equipment = {
+					air_ground_attack = 0.05
+					air_range = 0.05
+					build_cost_ic = -0.05
+				}
+			}
+		}
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_bomber
+			bonus = {
+				jet_fighter_equipment = {
+					maximum_speed = -0.05
+					air_agility = -0.05
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_16a = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_tech_bonus = {
+			name = sp_air_light_air_tech_bonus
+			bonus = 0.5
+			uses = 1
+			category = light_air
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_fighter_2
+			bonus = {
+				jet_tac_bomber_equipment = {
+					air_ground_attack = -0.03
+					air_range = -0.03
+					build_cost_ic = 0.03
+				}
+			}
+		}
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_fighter_2
+			bonus = {
+				jet_fighter_equipment = {
+					maximum_speed = 0.03
+					air_agility = 0.03
+					build_cost_ic = -0.03
+				}
+			}
+		}
+	}
+}
+
+reward_16b = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_tech_bonus = {
+			name = sp_air_air_equipment_tech_bonus
+			bonus = 0.33
+			uses = 2
+			category = air_equipment
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_compromise_2
+			bonus = {
+				jet_tac_bomber_equipment = {
+					reliability = 0.05
+				}
+			}
+		}
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_compromise_2
+			bonus = {
+				jet_fighter_equipment = {
+					reliability = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_16c = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_tech_bonus = {
+			name = sp_air_medium_air_tech_bonus
+			bonus = 0.5
+			uses = 1
+			category = medium_air
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_bomber_2
+			bonus = {
+				jet_tac_bomber_equipment = {
+					air_ground_attack = 0.03
+					air_range = 0.03
+					build_cost_ic = -0.03
+				}
+			}
+		}
+		add_equipment_bonus = {
+			name = sp_air_jet_engine_bomber_2
+			bonus = {
+				jet_fighter_equipment = {
+					maximum_speed = -0.03
+					air_agility = -0.03
+					build_cost_ic = 0.03
+				}
+			}
+		}
+	}
+}
+
+reward_17a = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_air_supersonic_jet_cost_reduction
+			bonus = {
+				small_plane_airframe_5 = {
+					air_range = -0.05
+					maximum_speed = -0.05
+					reliability = -0.1
+					build_cost_ic = -0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_supersonic_jet_cost_reduction
+			bonus = {
+				supersonic_fighter_equipment_1 = {
+					air_range = -0.05
+					maximum_speed = -0.05
+					reliability = -0.1
+					build_cost_ic = -0.1
+				}
+			}
+		}
+	}
+}
+
+reward_17b = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_air_supersonic_jet_compromise
+			bonus = {
+				small_plane_airframe_5 = {
+					reliability = 0.03
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_supersonic_jet_compromise
+			bonus = {
+				supersonic_fighter_equipment_1 = {
+					reliability = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_17c = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_air_supersonic_jet_cost_increase
+			bonus = {
+				small_plane_airframe_5 = {
+					reliability = 0.05
+					build_cost_ic = 0.1
+					air_agility = 0.05
+					air_defence = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_supersonic_jet_cost_increase
+			bonus = {
+				supersonic_fighter_equipment_1 = {
+					reliability = 0.05
+					build_cost_ic = 0.1
+					air_agility = 0.05
+					air_defence = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_22a = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_earthshaker_bomb_naval_targetting
+			bonus = {
+				large_plane_airframe = {
+					naval_strike_targetting = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_earthshaker_bomb_naval_targetting
+			bonus = {
+				large_plane_airframe = {
+					naval_strike_targetting = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_22b = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_earthshaker_bomb_power
+			bonus = {
+				large_plane_airframe = {
+					naval_strike_attack = 0.05
+					air_bombing = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_earthshaker_bomb_power
+			bonus = {
+				large_plane_airframe = {
+					naval_strike_attack = 0.05
+					air_bombing = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_22c = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_earthshaker_bomb_both
+			bonus = {
+				large_plane_airframe = {
+					naval_strike_targetting = 0.1
+					naval_strike_attack = 0.05
+					air_bombing = 0.05
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_earthshaker_bomb_both
+			bonus = {
+				large_plane_airframe = {
+					naval_strike_targetting = 0.1
+					naval_strike_attack = 0.05
+					air_bombing = 0.05
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_23a = {
+	add_equipment_bonus = {
+		name = sp_air_helicopter_speed
+		bonus = {
+			helicopter_equipment = {
+				maximum_speed = 0.1
+				fuel_consumption = 0.05
+				build_cost_ic = 0.05
+			}
+		}
+	}
+}
+
+reward_23b = {
+	add_equipment_bonus = {
+		name = sp_air_helicopter_compromise
+		bonus = {
+			helicopter_equipment = {
+				reliability = 0.05
+			}
+		}
+	}
+}
+
+reward_23c = {
+	add_equipment_bonus = {
+		name = sp_air_helicopter_protection
+		bonus = {
+			helicopter_equipment = {
+				armor_value = 0.1
+				defense = 0.1
+				breakthrough = 0.1
+				fuel_consumption = 0.15
+				build_cost_ic = 0.1
+			}
+		}
+	}
+}
+
+reward_24a = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_air_intercontinental_bomber_balanced
+			bonus = {
+				strat_bomber_intercontinental_equipment = {
+					reliability = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_intercontinental_bomber_balanced
+			bonus = {
+				strat_bomber_intercontinental_equipment = {
+					reliability = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_24b = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_air_intercontinental_bomber_bombing_payload
+			bonus = {
+				strat_bomber_intercontinental_equipment = {
+					air_bombing = 0.15
+					air_defence = -0.05
+					air_attack = -0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_intercontinental_bomber_bombing_payload
+			bonus = {
+				strat_bomber_intercontinental_equipment = {
+					air_bombing = 0.15
+					air_defence = -0.05
+					air_attack = -0.1
+				}
+			}
+		}
+	}
+}
+
+reward_24c = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_air_intercontinental_bomber_protection
+			bonus = {
+				strat_bomber_intercontinental_equipment = {
+					air_defence = 0.15
+					air_attack = -0.1
+					air_bombing = -0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_intercontinental_bomber_protection
+			bonus = {
+				strat_bomber_intercontinental_equipment = {
+					air_defence = 0.15
+					air_attack = -0.1
+					air_bombing = -0.1
+				}
+			}
+		}
+	}
+}
+
+reward_25a = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_air_mothership_speed_agility
+			bonus = {
+				mothership_equipment = {
+					air_agility = 0.1
+					maximum_speed = 0.1
+					fuel_consumption = 0.15
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_mothership_speed_agility
+			bonus = {
+				mothership_equipment = {
+					air_agility = 0.1
+					maximum_speed = 0.1
+					fuel_consumption = 0.15
+				}
+			}
+		}
+	}
+}
+
+reward_25b = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_air_mothership_balanced
+			bonus = {
+				mothership_equipment = {
+					reliability = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_mothership_balanced
+			bonus = {
+				mothership_equipment = {
+					reliability = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_25c = {
+	if = {
+		limit = {
+			has_dlc = "By Blood Alone"
+		}
+		add_equipment_bonus = {
+			name = sp_air_mothership_strength
+			bonus = {
+				mothership_equipment = {
+					air_defence = 0.1
+					air_attack = 0.1
+					build_cost_ic = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_air_mothership_strength
+			bonus = {
+				mothership_equipment = {
+					air_defence = 0.1
+					air_attack = 0.1
+					build_cost_ic = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_26a = {
+	add_tech_bonus = {
+		name = sp_land_reward_stronghold_network_breakthrough_in_concrete_reinforcement_01
+		bonus = 0.5
+		uses = 1
+		category = cat_fortification
+		category = construction_tech
+	}
+}
+
+reward_26b = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_27a = {
+	add_tech_bonus = {
+		name = sp_land_reward_stronghold_network_breakthrough_in_concrete_reinforcement_01
+		bonus = 0.75
+		uses = 1
+		category = cat_fortification
+		category = construction_tech
+	}
+	if = {
+		limit = {
+			any_scientist = {
+				has_scientist_level = {
+					specialization = specialization_land
+				}
+				is_active_scientist = no
+			}
+		}
+		random_scientist = {
+			limit = {
+				has_scientist_level = {
+					specialization = specialization_land
+				}
+				is_active_scientist = no
+			}
+			add_scientist_xp = {
+				experience = constant:sp_scientist_xp_gain.high
+				specialization = specialization_land
+			}
+		}
+	}
+}
+
+reward_27b = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_28a = {
+	add_tech_bonus = {
+		name = sp_land_reward_stronghold_network_communication_system_overhaul
+		bonus = 0.25
+		uses = 1
+		category = cat_fortification
+		category = construction_tech
+	}
+}
+
+reward_28b = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_54a = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_chassis_sp_land_reward_option_land_cruiser_chassis_redesign_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					reliability = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_chassis_sp_land_reward_option_land_cruiser_chassis_redesign_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					reliability = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_54b = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_chassis_sp_land_reward_option_land_cruiser_chassis_reinforce_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					reliability = -0.03
+					armor_value = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_chassis_sp_land_reward_option_land_cruiser_chassis_reinforce_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					reliability = -0.03
+					armor_value = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_54c = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_chassis_sp_land_reward_option_land_cruiser_chassis_lighter_materials_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					armor_value = -0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_chassis_sp_land_reward_option_land_cruiser_chassis_lighter_materials_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					armor_value = -0.05
+				}
+			}
+		}
+	}
+}
+
+reward_55a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_55b = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_engine_sp_land_reward_option_land_cruiser_engine_modify_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					maximum_speed = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_engine_sp_land_reward_option_land_cruiser_engine_modify_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					maximum_speed = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_55c = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_engine_sp_land_reward_option_land_cruiser_engine_new_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					reliability = 0.05
+					maximum_speed = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_engine_sp_land_reward_option_land_cruiser_engine_new_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					reliability = 0.05
+					maximum_speed = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_56a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_56b = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_turret_sp_land_reward_option_land_cruiser_turret_simplify_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					breakthrough = -0.03
+					build_cost_ic = -0.02
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_turret_sp_land_reward_option_land_cruiser_turret_simplify_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					breakthrough = -0.03
+					build_cost_ic = -0.02
+				}
+			}
+		}
+	}
+}
+
+reward_56c = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_turret_sp_land_reward_option_land_cruiser_turret_redesign_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					breakthrough = 0.03
+					maximum_speed = 0.03
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_turret_sp_land_reward_option_land_cruiser_turret_redesign_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					breakthrough = 0.03
+					maximum_speed = 0.03
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_57a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_57b = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_track_sp_land_reward_option_land_cruiser_track_reduce_armor_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					armor_value = -0.03
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_track_sp_land_reward_option_land_cruiser_track_reduce_armor_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					armor_value = -0.03
+				}
+			}
+		}
+	}
+}
+
+reward_57c = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_track_sp_land_reward_option_land_cruiser_track_reinforce_track_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					reliability = 0.05
+					build_cost_ic = 0.03
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_track_sp_land_reward_option_land_cruiser_track_reinforce_track_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					reliability = 0.05
+					build_cost_ic = 0.03
+				}
+			}
+		}
+	}
+}
+
+reward_58a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_58b = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_communication_sp_land_reward_option_land_cruiser_communication_new_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					breakthrough = 0.03
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_communication_sp_land_reward_option_land_cruiser_communication_new_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					breakthrough = 0.03
+				}
+			}
+		}
+	}
+}
+
+reward_58c = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_communication_sp_land_reward_option_land_cruiser_communication_redesign_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					breakthrough = 0.03
+					defense = 0.03
+					build_cost_ic = 0.02
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_communication_sp_land_reward_option_land_cruiser_communication_redesign_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					breakthrough = 0.03
+					defense = 0.03
+					build_cost_ic = 0.02
+				}
+			}
+		}
+	}
+}
+
+reward_59a = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_assembly_sp_land_reward_option_land_cruiser_assembly_all_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					reliability = 0.07
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_assembly_sp_land_reward_option_land_cruiser_assembly_all_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					reliability = 0.07
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_59b = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_assembly_sp_land_reward_option_land_cruiser_assembly_key_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					reliability = 0.03
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_assembly_sp_land_reward_option_land_cruiser_assembly_key_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					reliability = 0.03
+				}
+			}
+		}
+	}
+}
+
+reward_60a = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_suspension_sp_land_reward_option_land_cruiser_suspension_full_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					maximum_speed = 0.03
+					reliability = 0.03
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_suspension_sp_land_reward_option_land_cruiser_suspension_full_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					maximum_speed = 0.03
+					reliability = 0.03
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_60b = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_suspension_sp_land_reward_option_land_cruiser_suspension_rear_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					reliability = 0.03
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_suspension_sp_land_reward_option_land_cruiser_suspension_rear_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					reliability = 0.03
+				}
+			}
+		}
+	}
+}
+
+reward_61a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_61b = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_ammunition_sp_land_reward_option_land_cruiser_ammunition_simplified_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					breakthrough = 0.03
+					build_cost_ic = 0.02
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_ammunition_sp_land_reward_option_land_cruiser_ammunition_simplified_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					breakthrough = 0.03
+					build_cost_ic = 0.02
+				}
+			}
+		}
+	}
+}
+
+reward_61c = {
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_ammunition_sp_land_reward_option_land_cruiser_ammunition_new_bonus
+			bonus = {
+				land_cruiser_chassis_1 = {
+					breakthrough = 0.05
+					reliability = 0.03
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = PRC_OCS_sp_land_reward_land_cruiser_ammunition_sp_land_reward_option_land_cruiser_ammunition_new_bonus
+			bonus = {
+				land_cruiser_equipment_1 = {
+					breakthrough = 0.05
+					reliability = 0.03
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_62a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_62b = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_land_reward_super_heavy_howitzer_focus_preference_sp_land_reward_option_super_heavy_howitzer_focus_preference_firepower_bonus
+		bonus = {
+			super_heavy_artillery_equipment_1 = {
+				build_cost_ic = 0.1
+				soft_attack = 0.05
+				additional_collateral_damage = 0.1
+			}
+		}
+	}
+}
+
+reward_62c = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_land_reward_super_heavy_howitzer_focus_preference_sp_land_reward_option_super_heavy_howitzer_focus_preference_production_bonus
+		bonus = {
+			super_heavy_artillery_equipment_1 = {
+				build_cost_ic = -0.15
+				soft_attack = -0.05
+				additional_collateral_damage = -0.1
+			}
+		}
+	}
+}
+
+reward_63a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_63b = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_land_reward_self_propelled_super_heavy_howitzer_focus_preference_sp_land_reward_option_self_propelled_super_heavy_howitzer_focus_preference_firepower_bonus
+		bonus = {
+			self_propelled_super_heavy_artillery_equipment_1 = {
+				build_cost_ic = 0.1
+				soft_attack = 0.05
+				additional_collateral_damage = 0.1
+			}
+		}
+	}
+}
+
+reward_63c = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_land_reward_self_propelled_super_heavy_howitzer_focus_preference_sp_land_reward_option_self_propelled_super_heavy_howitzer_focus_preference_production_bonus
+		bonus = {
+			self_propelled_super_heavy_artillery_equipment_1 = {
+				build_cost_ic = -0.15
+				soft_attack = -0.05
+				additional_collateral_damage = -0.1
+			}
+		}
+	}
+}
+
+reward_19a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		set_technology = {
+			cruiser_submarines = 1
+			popup = no
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_cruiser_submarine_eq_bonus_range
+			bonus = {
+				cruiser_submarine = {
+					naval_range = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_19b = {
+	if = {
+		limit = { has_dlc = "Man the Guns" }
+		add_equipment_bonus = {
+			name = sp_cruiser_submarine_eq_bonus_raiding
+			bonus = {
+				ship_hull_cruiser_submarine = {
+					torpedo_attack = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_cruiser_submarine_eq_bonus_raiding
+			bonus = {
+				cruiser_submarine = {
+					torpedo_attack = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_20a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_fleet_submarine_eq_bonus_attack
+			bonus = {
+				ship_hull_fleet_submarine = {
+					naval_speed = 0.05
+					torpedo_attack = 0.05
+					sub_visibility = -0.03
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_fleet_submarine_eq_bonus_attack
+			bonus = {
+				fleet_submarine = {
+					naval_speed = 0.05
+					torpedo_attack = 0.05
+					sub_visibility = -0.03
+				}
+			}
+		}
+	}
+}
+
+reward_20b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_fleet_submarine_eq_bonus_reliability
+			bonus = {
+				ship_hull_fleet_submarine = {
+					reliability = 0.05
+					max_strength = 0.05
+					naval_weather_penalty_factor = -0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_fleet_submarine_eq_bonus_reliability
+			bonus = {
+				fleet_submarine = {
+					reliability = 0.05
+					max_strength = 0.05
+					naval_weather_penalty_factor = -0.1
+				}
+			}
+		}
+	}
+}
+
+reward_21a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_torpedo_cruiser_eq_bonus_torpedo
+			bonus = {
+				ship_hull_torpedo_cruiser = {
+					naval_torpedo_hit_chance_factor = 0.1
+					torpedo_attack = 0.15
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_torpedo_cruiser_eq_bonus_torpedo
+			bonus = {
+				torpedo_cruiser = {
+					naval_torpedo_hit_chance_factor = 0.1
+					torpedo_attack = 0.15
+				}
+			}
+		}
+	}
+}
+
+reward_21b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_torpedo_cruiser_eq_bonus_light_attack
+			bonus = {
+				ship_hull_torpedo_cruiser = {
+					naval_light_gun_hit_chance_factor = 0.15
+					lg_attack = 0.1
+					lg_armor_piercing = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_torpedo_cruiser_eq_bonus_light_attack
+			bonus = {
+				torpedo_cruiser = {
+					naval_light_gun_hit_chance_factor = 0.15
+					lg_attack = 0.1
+					lg_armor_piercing = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_29a = {
+	add_equipment_bonus = {
+		name = sp_naval_escort_carrier_eq_bonus_range
+		bonus = {
+			ship_hull_escort_carrier = {
+				naval_range = 0.15
+				build_cost_ic = 0.05
+			}
+		}
+	}
+}
+
+reward_29b = {
+	add_equipment_bonus = {
+		name = sp_naval_escort_carrier_eq_bonus_strength
+		bonus = {
+			ship_hull_escort_carrier = {
+				max_strength = 0.05
+				reliability = 0.1
+			}
+		}
+	}
+}
+
+reward_29c = {
+	add_equipment_bonus = {
+		name = sp_naval_escort_carrier_eq_bonus_speed
+		bonus = {
+			ship_hull_escort_carrier = {
+				naval_speed = 0.15
+				build_cost_ic = 0.025
+			}
+		}
+	}
+}
+
+reward_30a = {
+	add_equipment_bonus = {
+		name = sp_naval_escort_carrier_eq_bonus_sub_detection
+		bonus = {
+			ship_hull_escort_carrier = {
+				sub_detection = 0.125
+			}
+		}
+	}
+}
+
+reward_30b = {
+	add_equipment_bonus = {
+		name = sp_naval_escort_carrier_eq_bonus_compromise
+		bonus = {
+			ship_hull_escort_carrier = {
+				sub_detection = 0.05
+				surface_detection = 0.05
+			}
+		}
+	}
+}
+
+reward_30c = {
+	add_equipment_bonus = {
+		name = sp_naval_escort_carrier_eq_bonus_surface_detection
+		bonus = {
+			ship_hull_escort_carrier = {
+				surface_detection = 0.125
+			}
+		}
+	}
+}
+
+reward_31a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_mega_carrier_eq_bonus_weather
+			bonus = {
+				ship_hull_mega_carrier = {
+					naval_weather_penalty_factor = -0.15
+					instant = yes
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_mega_carrier_eq_bonus_weather
+			bonus = {
+				mega_carrier = {
+					naval_weather_penalty_factor = -0.2
+					instant = yes
+				}
+			}
+		}
+	}
+}
+
+reward_31b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_mega_carrier_eq_bonus_strength
+			bonus = {
+				ship_hull_mega_carrier = {
+					build_cost_ic = 0.05
+					max_strength = 0.1
+					instant = yes
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_mega_carrier_eq_bonus_strength
+			bonus = {
+				mega_carrier = {
+					build_cost_ic = 0.05
+					max_strength = 0.1
+					instant = yes
+				}
+			}
+		}
+	}
+}
+
+reward_32a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_midget_submarine_eq_bonus_stealth
+			bonus = {
+				ship_hull_midget_submarine = {
+					naval_range = -0.2
+					sub_visibility = -0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_midget_submarine_eq_bonus_stealth
+			bonus = {
+				midget_submarine = {
+					naval_range = -0.2
+					sub_visibility = -0.1
+				}
+			}
+		}
+	}
+}
+
+reward_32b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_midget_submarine_eq_bonus_reliability
+			bonus = {
+				ship_hull_midget_submarine = {
+					reliability = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_midget_submarine_eq_bonus_reliability
+			bonus = {
+				midget_submarine = {
+					reliability = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_32c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_midget_submarine_eq_bonus_range
+			bonus = {
+				ship_hull_midget_submarine = {
+					naval_range = 0.2
+					sub_visibility = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_midget_submarine_eq_bonus_range
+			bonus = {
+				midget_submarine = {
+					naval_range = 0.2
+					sub_visibility = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_33a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_heavy_attack
+			bonus = {
+				ship_hull_heavy_modern = {
+					naval_heavy_gun_hit_chance_factor = 0.2
+					hg_attack = 0.15
+					hg_armor_piercing = 0.15
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_heavy_attack
+			bonus = {
+				modern_battleship = {
+					naval_heavy_gun_hit_chance_factor = 0.2
+					hg_attack = 0.15
+					hg_armor_piercing = 0.15
+				}
+			}
+		}
+	}
+}
+
+reward_33b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_speed
+			bonus = {
+				ship_hull_heavy_modern = {
+					naval_speed = 0.1
+					surface_detection = 0.15
+					surface_visibility = -0.07
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_speed
+			bonus = {
+				modern_battleship = {
+					naval_speed = 0.1
+					surface_detection = 0.15
+					surface_visibility = -0.07
+				}
+			}
+		}
+	}
+}
+
+reward_33c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_light_attack
+			bonus = {
+				ship_hull_heavy_modern = {
+					naval_light_gun_hit_chance_factor = 0.1
+					lg_attack = 0.1
+					lg_armor_piercing = 0.15
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_light_attack
+			bonus = {
+				modern_battleship = {
+					naval_light_gun_hit_chance_factor = 0.1
+					lg_attack = 0.1
+					lg_armor_piercing = 0.15
+				}
+			}
+		}
+	}
+}
+
+reward_34a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_armor
+			bonus = {
+				ship_hull_heavy_modern = {
+					armor_value = 0.15
+					max_strength = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_armor
+			bonus = {
+				modern_battleship = {
+					armor_value = 0.15
+					max_strength = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_34b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_anti_air
+			bonus = {
+				ship_hull_heavy_modern = {
+					anti_air_attack = 0.25
+					reliability = 0.07
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_anti_air
+			bonus = {
+				modern_battleship = {
+					anti_air_attack = 0.25
+					reliability = 0.07
+				}
+			}
+		}
+	}
+}
+
+reward_34c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_anti_torpedo
+			bonus = {
+				ship_hull_heavy_modern = {
+					naval_torpedo_enemy_critical_chance_factor = 0.15
+					naval_torpedo_damage_reduction_factor = 0.2
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_battleship_eq_bonus_anti_torpedo
+			bonus = {
+				modern_battleship = {
+					naval_torpedo_enemy_critical_chance_factor = 0.15
+					naval_torpedo_damage_reduction_factor = 0.2
+				}
+			}
+		}
+	}
+}
+
+reward_35a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_detection
+			bonus = {
+				ship_hull_carrier_modern = {
+					surface_detection = 0.2
+					sub_detection = 0.2
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_detection
+			bonus = {
+				modern_carrier = {
+					surface_detection = 0.2
+					sub_detection = 0.2
+				}
+			}
+		}
+	}
+}
+
+reward_35b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_speed
+			bonus = {
+				ship_hull_carrier_modern = {
+					naval_speed = 0.1
+					naval_weather_penalty_factor = -0.25
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_speed
+			bonus = {
+				modern_carrier = {
+					naval_speed = 0.1
+					naval_weather_penalty_factor = -0.25
+				}
+			}
+		}
+	}
+}
+
+reward_35c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_light_attack
+			bonus = {
+				ship_hull_carrier_modern = {
+					naval_light_gun_hit_chance_factor = 0.1
+					lg_attack = 0.15
+					lg_armor_piercing = 0.15
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_light_attack
+			bonus = {
+				modern_carrier = {
+					naval_light_gun_hit_chance_factor = 0.1
+					lg_attack = 0.15
+					lg_armor_piercing = 0.15
+				}
+			}
+		}
+	}
+}
+
+reward_36a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_armor
+			bonus = {
+				ship_hull_carrier_modern = {
+					armor_value = 0.15
+					max_strength = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_armor
+			bonus = {
+				modern_carrier = {
+					armor_value = 0.15
+					max_strength = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_36b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_anti_air
+			bonus = {
+				ship_hull_carrier_modern = {
+					anti_air_attack = 0.25
+					reliability = 0.07
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_anti_air
+			bonus = {
+				modern_carrier = {
+					anti_air_attack = 0.25
+					reliability = 0.07
+				}
+			}
+		}
+	}
+}
+
+reward_36c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_anti_torpedo
+			bonus = {
+				ship_hull_carrier_modern = {
+					naval_torpedo_enemy_critical_chance_factor = 0.15
+					naval_torpedo_damage_reduction_factor = 0.2
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_modern_carrier_eq_bonus_anti_torpedo
+			bonus = {
+				modern_carrier = {
+					naval_torpedo_enemy_critical_chance_factor = 0.15
+					naval_torpedo_damage_reduction_factor = 0.2
+				}
+			}
+		}
+	}
+}
+
+reward_37a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_nuclear_missile_submarine_eq_bonus_stealth
+			bonus = {
+				ship_hull_nuclear_submarine = {
+					sub_visibility = -0.05
+					surface_detection = 0.02
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_nuclear_missile_submarine_eq_bonus_stealth
+			bonus = {
+				nuclear_missile_submarine = {
+					sub_visibility = -0.1
+					surface_detection = 0.05
+					build_cost_ic = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_37b = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_37c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_nuclear_missile_submarine_eq_bonus_strength
+			bonus = {
+				ship_hull_nuclear_submarine = {
+					max_strength = 0.02
+					naval_weather_penalty_factor = -0.2
+					build_cost_ic = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_nuclear_missile_submarine_eq_bonus_strength
+			bonus = {
+				nuclear_missile_submarine = {
+					max_strength = 0.05
+					naval_weather_penalty_factor = -0.2
+					build_cost_ic = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_38a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_nuclear_submarine_eq_bonus_ic_reduction
+			bonus = {
+				ship_hull_nuclear_submarine = {
+					build_cost_ic = -0.1
+					reliability = -0.05
+					sub_visibility = 0.1
+					naval_range = -0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_nuclear_submarine_eq_bonus_ic_reduction
+			bonus = {
+				nuclear_submarine = {
+					build_cost_ic = -0.1
+					reliability = -0.05
+					sub_visibility = 0.1
+					naval_range = -0.1
+				}
+			}
+		}
+	}
+}
+
+reward_38b = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_38c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_nuclear_submarine_eq_bonus_quality
+			bonus = {
+				ship_hull_nuclear_submarine = {
+					build_cost_ic = 0.1
+					max_strength = 0.1
+					reliability = 0.05
+					sub_visibility = -0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_nuclear_submarine_eq_bonus_quality
+			bonus = {
+				nuclear_submarine = {
+					build_cost_ic = 0.1
+					max_strength = 0.1
+					reliability = 0.05
+					sub_visibility = -0.05
+				}
+			}
+		}
+	}
+}
+
+reward_39a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_rocket_submarine_eq_bonus_range_increase
+			bonus = {
+				ship_hull_fleet_submarine = {
+					naval_range = 0.1
+					sub_visibility = 0.05
+					build_cost_ic = 0.07
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_rocket_submarine_eq_bonus_range_increase
+			bonus = {
+				rocket_submarine = {
+					naval_range = 0.15
+					sub_visibility = 0.05
+					build_cost_ic = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_39b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_rocket_submarine_eq_bonus_reliability
+			bonus = {
+				ship_hull_fleet_submarine = {
+					reliability = 0.03
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_rocket_submarine_eq_bonus_reliability
+			bonus = {
+				rocket_submarine = {
+					reliability = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_39c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_rocket_submarine_eq_bonus_stealth
+			bonus = {
+				ship_hull_fleet_submarine = {
+					sub_visibility = -0.05
+					naval_range = -0.05
+					build_cost_ic = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_rocket_submarine_eq_bonus_stealth
+			bonus = {
+				rocket_submarine = {
+					sub_visibility = -0.15
+					naval_range = -0.05
+					build_cost_ic = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_40a = {
+	add_equipment_bonus = {
+		name = sp_naval_submarine_carrier_eq_bonus_range
+		bonus = {
+			ship_hull_carrier_submarine = {
+				naval_range = 0.1
+				sub_visibility = 0.05
+			}
+		}
+	}
+}
+
+reward_40b = {
+	add_equipment_bonus = {
+		name = sp_naval_submarine_carrier_eq_bonus_strength
+		bonus = {
+			ship_hull_carrier_submarine = {
+				max_strength = 0.05
+				naval_weather_penalty_factor = -0.1
+			}
+		}
+	}
+}
+
+reward_40c = {
+	add_equipment_bonus = {
+		name = sp_naval_submarine_carrier_eq_bonus_stealth
+		bonus = {
+			ship_hull_carrier_submarine = {
+				sub_visibility = -0.1
+			}
+		}
+	}
+}
+
+reward_41a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_heavy_attack
+			bonus = {
+				ship_hull_super_heavy_1 = {
+					naval_heavy_gun_hit_chance_factor = 0.15
+					hg_attack = 0.15
+					hg_armor_piercing = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_heavy_attack
+			bonus = {
+				SH_battleship_1 = {
+					naval_heavy_gun_hit_chance_factor = 0.15
+					hg_attack = 0.15
+					hg_armor_piercing = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_41b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_speed
+			bonus = {
+				ship_hull_super_heavy_1 = {
+					naval_speed = 0.1
+					surface_detection = 0.15
+					surface_visibility = -0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_speed
+			bonus = {
+				SH_battleship_1 = {
+					naval_speed = 0.1
+					surface_detection = 0.15
+					surface_visibility = -0.05
+				}
+			}
+		}
+	}
+}
+
+reward_41c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_light_attack
+			bonus = {
+				ship_hull_super_heavy_1 = {
+					naval_light_gun_hit_chance_factor = 0.1
+					lg_attack = 0.1
+					lg_armor_piercing = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_light_attack
+			bonus = {
+				SH_battleship_1 = {
+					naval_light_gun_hit_chance_factor = 0.1
+					lg_attack = 0.1
+					lg_armor_piercing = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_42a = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_armor
+			bonus = {
+				ship_hull_super_heavy_1 = {
+					armor_value = 0.1
+					max_strength = 0.1
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_armor
+			bonus = {
+				SH_battleship_1 = {
+					armor_value = 0.1
+					max_strength = 0.1
+				}
+			}
+		}
+	}
+}
+
+reward_42b = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_anti_air
+			bonus = {
+				ship_hull_super_heavy_1 = {
+					anti_air_attack = 0.25
+					reliability = 0.05
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_anti_air
+			bonus = {
+				SH_battleship_1 = {
+					anti_air_attack = 0.25
+					reliability = 0.05
+				}
+			}
+		}
+	}
+}
+
+reward_42c = {
+	if = {
+		limit = {
+			has_dlc = "Man the Guns"
+		}
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_anti_torpedo
+			bonus = {
+				ship_hull_super_heavy_1 = {
+					naval_torpedo_enemy_critical_chance_factor = 0.15
+					naval_torpedo_damage_reduction_factor = 0.15
+				}
+			}
+		}
+	}
+	else = {
+		add_equipment_bonus = {
+			name = sp_super_heavy_battleship_eq_bonus_anti_torpedo
+			bonus = {
+				SH_battleship_1 = {
+					naval_torpedo_enemy_critical_chance_factor = 0.15
+					naval_torpedo_damage_reduction_factor = 0.15
+				}
+			}
+		}
+	}
+}
+
+reward_43a = {
+	set_technology = {
+		sp_naval_support_ships_pick_a = 1
+		popup = no
+	}
+}
+
+reward_43b = {
+	set_technology = {
+		sp_naval_support_ships_pick_b = 1
+		popup = no
+	}
+}
+
+reward_43c = {
+	set_technology = {
+		sp_naval_support_ships_pick_c = 1
+		popup = no
+	}
+}
+
+reward_44a = {
+	set_technology = {
+		sp_naval_repair_ships_pick_a = 1
+		popup = no
+	}
+}
+
+reward_44b = {
+	set_technology = {
+		sp_naval_repair_ships_pick_b = 1
+		popup = no
+	}
+}
+
+reward_44c = {
+	set_technology = {
+		sp_naval_repair_ships_pick_c = 1
+		popup = no
+	}
+}
+
+reward_45a = {
+	set_technology = {
+		sp_naval_underway_replenishment_pick_a = 1
+		popup = no
+	}
+}
+
+reward_45b = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_45c = {
+	set_technology = {
+		sp_naval_underway_replenishment_pick_b = 1
+		popup = no
+	}
+}
+
+reward_64a = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_nuclear_torpedo_unique_reward_a_sp_naval_nuclear_torpedo_preference_a_bonus
+		bonus = {
+			ship_hull_submarine = {
+				naval_torpedo_hit_chance_factor = 0.02
+				torpedo_attack = 0.1
+				reliability = -0.1
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_64b = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_nuclear_torpedo_unique_reward_a_sp_naval_nuclear_torpedo_preference_b_bonus
+		bonus = {
+			ship_hull_submarine = {
+				reliability = 0.1
+				build_cost_ic = 0.1
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_65a = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_aip_engine_unique_reward_a_sp_naval_aip_engine_preference_a_bonus
+		bonus = {
+			ship_hull_submarine = {
+				sub_visibility = -0.05
+				fuel_consumption = 0.1
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_65b = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_aip_engine_unique_reward_a_sp_naval_aip_engine_preference_b_bonus
+		bonus = {
+			ship_hull_submarine = {
+				naval_speed = 0.1
+				fuel_consumption = 0.1
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_65c = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_aip_engine_unique_reward_a_sp_naval_aip_engine_preference_c_bonus
+		bonus = {
+			ship_hull_submarine = {
+				fuel_consumption = -0.05
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_66a = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_anechoic_tiles_unique_reward_a_sp_naval_anechoic_tiles_preference_a_bonus
+		bonus = {
+			ship_hull_submarine = {
+				build_cost_ic = 0.05
+				surface_detection = 0.1
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_66b = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_anechoic_tiles_unique_reward_a_sp_naval_anechoic_tiles_preference_b_bonus
+		bonus = {
+			ship_hull_submarine = {
+				build_cost_ic = 0.1
+				sub_visibility = -0.05
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_66c = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_anechoic_tiles_unique_reward_a_sp_naval_anechoic_tiles_preference_c_bonus
+		bonus = {
+			ship_hull_submarine = {
+				build_cost_ic = -0.05
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_67a = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_proximity_fuzes_unique_reward_a_sp_naval_proximity_fuzes_preference_a_bonus
+		bonus = {
+			anti_air_equipment = {
+				build_cost_ic = -0.05
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_67b = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_naval_proximity_fuzes_unique_reward_a_sp_naval_proximity_fuzes_preference_b_bonus
+		bonus = {
+			anti_air_equipment = {
+				air_attack = 0.15
+				build_cost_ic = 0.05
+				instant = yes
+			}
+		}
+	}
+}
+
+reward_46a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_46b = {
+	hidden_effect = {
+		set_technology = {
+			isotope_separation_centrifugal = 1
+			popup = no
+		}
+	}
+	add_timed_idea = {
+		idea = special_project_consumer_costs_high
+		days = 365
+	}
+}
+
+reward_47a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_47b = {
+	set_global_flag = nuclear_reactor_tested_flag
+	set_country_flag = nuclear_reactor_public_flag
+	add_popularity = {
+		ideology = ROOT
+		popularity = 0.1
+	}
+	add_political_power = 100
+	every_other_country = {
+		limit = { exists = yes }
+		custom_effect_tooltip = sp_nuclear_reactor_tested_reward_public_tt
+		hidden_effect = {
+			IF = {
+				limit = {
+					has_tech = atomic_research
+					NOT = {
+						is_special_project_completed = sp:sp_nuclear_reactor
+					}
+				}
+				sp:sp_nuclear_reactor = {
+					add_project_progress_ratio = 0.1
+				}
+			}
+			ELSE_IF = {
+				limit = {
+					NOT = {
+						has_tech = atomic_research
+					}
+				}
+				add_tech_bonus = {
+					name = sp_nuclear_reactor_tested_tech_bonus
+					bonus = 0.25
+					uses = 1
+					technology = atomic_research
+				}
+			}
+		}
+	}
+}
+
+reward_70a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_70b = {
+	set_country_flag = nuclear_reactor_heavy_water_flag
+	set_technology = {
+		nuclear_reactor_heavy_water = 1
+		popup = no
+	}
+	PRC_OCS_place_heavy_water_effect = yes
+}
+
+reward_68a = {
+	# No additional effect. The choice is still recorded.
+}
+
+reward_68b = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_rocket_design_choice_reward_sp_rocket_design_choice_reward_range_bonus
+		bonus = {
+			guided_missile_equipment = {
+				maximum_speed = 0.05
+				air_range = 0.1
+				air_bombing = -0.05
+			}
+		}
+	}
+}
+
+reward_68c = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_rocket_design_choice_reward_sp_rocket_design_choice_reward_payload_bonus
+		bonus = {
+			guided_missile_equipment = {
+				air_bombing = 0.15
+				air_range = -0.05
+			}
+		}
+	}
+}
+
+reward_69a = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_rocket_guidance_system_choice_reward_sp_rocket_guidance_system_choice_reward_mechanical_bonus
+		bonus = {
+			ballistic_missile_equipment = {
+				build_cost_ic = -0.1
+			}
+		}
+	}
+}
+
+reward_69b = {
+	add_equipment_bonus = {
+		name = PRC_OCS_sp_rocket_guidance_system_choice_reward_sp_rocket_guidance_system_choice_reward_radio_bonus
+		bonus = {
+			ballistic_missile_equipment = {
+				air_bombing = 0.05
+				build_cost_ic = 0.1
+			}
+		}
+	}
+}
+
+land_bonus_1 = {
+	add_equipment_bonus = {
+		name = PRC_OCS_generic_armor_bonus_1
+		bonus = {
+			armor = {
+				armor_value = 0.02
+			}
+		}
+	}
+}
+
+land_bonus_2 = {
+	add_equipment_bonus = {
+		name = PRC_OCS_generic_armor_bonus_2
+		bonus = {
+			armor = {
+				hardness = 0.02
+			}
+		}
+	}
+}
+
+land_bonus_3 = {
+	add_equipment_bonus = {
+		name = PRC_OCS_generic_armor_bonus_3
+		bonus = {
+			armor = {
+				armor_value = 0.02
+				hardness = 0.02
+			}
+		}
+	}
+}
+
+land_bonus_4 = {
+	add_equipment_bonus = {
+		name = PRC_OCS_generic_engine_bonus_1
+		bonus = {
+			armor = {
+				maximum_speed = 0.03
+			}
+		}
+	}
+}
+
+land_bonus_5 = {
+	add_equipment_bonus = {
+		name = PRC_OCS_generic_engine_bonus_2
+		bonus = {
+			armor = {
+				reliability = 0.03
+			}
+		}
+	}
+}
+
+land_bonus_6 = {
+	add_equipment_bonus = {
+		name = PRC_OCS_generic_engine_bonus_3
+		bonus = {
+			armor = {
+				maximum_speed = 0.03
+				reliability = 0.03
+			}
+		}
+	}
+}
+
+land_bonus_7 = {
+	add_equipment_bonus = {
+		name = PRC_OCS_generic_artillery_bonus_1
+		bonus = {
+			artillery = {
+				soft_attack = 0.02
+			}
+		}
+	}
+}
+
+land_bonus_8 = {
+	add_equipment_bonus = {
+		name = PRC_OCS_generic_artillery_bonus_2
+		bonus = {
+			anti_tank = {
+				hard_attack = 0.02
+			}
+			anti_air = {
+				air_attack = 0.02
+			}
+		}
+	}
+}
+
+land_bonus_9 = {
+	add_equipment_bonus = {
+		name = PRC_OCS_generic_artillery_bonus_3
+		bonus = {
+			artillery = {
+				soft_attack = 0.02
+			}
+			anti_tank = {
+				hard_attack = 0.02
+			}
+			anti_air = {
+				air_attack = 0.02
+			}
+		}
+	}
+}
